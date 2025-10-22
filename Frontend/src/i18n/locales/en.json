@@ -1,0 +1,932 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "close": "Close",
+    "filter": "Filter",
+    "update": "Update",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "yes": "Yes",
+    "no": "No",
+    "confirm": "Confirm",
+    "noTasks": "No tasks found"
+  },
+  "tutorial": {
+    "title": "Welcome to Taskify",
+    "restart": "Restart Tutorial",
+    "skip": "Skip Tutorial",
+    "previous": "Previous",
+    "next": "Next",
+    "finish": "Finish",
+    "finishing": "Finishing...",
+    "progress": "Step {{current}} of {{total}}",
+    "tips": "Tips",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Taskify!",
+        "description": "We're excited to have you here! This quick tutorial will help you discover the main features and make the most of the platform. Let's get started!",
+        "tips": [
+          "You can skip this tutorial at any time by clicking the X in the top right corner",
+          "You can restart the tutorial anytime from your profile",
+          "Use the navigation buttons to move between steps"
+        ]
+      },
+      "dashboard": {
+        "title": "Dashboard - Your Control Center",
+        "description": "The dashboard is your starting point. Here you'll find an overview of all your tasks.",
+        "tips": ["View key stats at a glance"]
+      },
+      "quickActions": {
+        "title": "Quick Actions",
+        "description": "Use quick actions to create tasks, workspaces, join workspaces or access the calendar quickly.",
+        "tips": [
+          "Create new tasks quickly",
+          "Start new workspaces",
+          "Join existing workspaces",
+          "Access the calendar to view deadlines"
+        ]
+      },
+      "mainDock": {
+        "title": "Main Dock",
+        "description": "The Dock at the bottom of the screen offers quick access to the main sections of Taskify: Home, Tasks, Kanban, Calendar, Workspaces, Settings, and Profile.",
+        "tips": [
+          "Click icons to navigate quickly",
+          "The active icon is highlighted",
+          "Hover over icons to see labels"
+        ]
+      },
+      "workspaces": {
+        "title": "Workspaces - Organize Your Projects",
+        "description": "Workspaces help you organize different projects or areas of your life. Each workspace can have its own members, tasks, and custom settings.",
+        "tips": [
+          "Create separate workspaces for work, personal projects, and teams",
+          "Each workspace has its own set of members and permissions",
+          "You can easily switch between workspaces"
+        ]
+      },
+      "kanban": {
+        "title": "Kanban - Visualize Your Tasks",
+        "description": "The Kanban view allows you to visualize your tasks in a board format. You can create columns for different stages of your workflow and move tasks between them.",
+        "tips": [
+          "Use columns to represent different stages of your workflow",
+          "Drag and drop tasks between columns",
+          "Customize column names to fit your process"
+        ]
+      },
+      "tasks": {
+        "title": "Tasks - Manage Your Work",
+        "description": "The tasks section allows you to view and manage all your tasks in one place. Use filters to quickly find what you need.",
+        "tips": [
+          "Use the search bar to find specific tasks",
+          "Filter by workspace, status, and priority",
+          "Click on a task to view or edit its details"
+        ]
+      },
+      "calendar": {
+        "title": "Calendar - Plan Your Schedule",
+        "description": "The calendar view helps you manage your tasks by date. You can see upcoming deadlines and plan your work accordingly.",
+        "tips": [
+          "View tasks by day, week, or month",
+          "Click on a date to add a new task",
+          "Drag and drop tasks to change their due dates"
+        ]
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Stay updated with real-time notifications. You'll be notified about task changes, team invitations, and important updates.",
+        "tips": [
+          "Check the bell icon for new notifications",
+          "You can customize notifications in settings",
+          "Notifications help you stay in sync with your team"
+        ]
+      },
+      "profile": {
+        "title": "Your Profile",
+        "description": "Customize your profile, change your password, and adjust your account password.",
+        "tips": [
+          "Keep your profile information up to date",
+          "Access security settings to change your password"
+        ]
+      },
+      "settings": {
+        "title": "Settings - Customize Your Experience",
+        "description": "In settings, you can adjust your account preferences, choose between light or dark theme, and select your preferred language.",
+        "tips": [
+          "Choose the theme that suits you best",
+          "Select your preferred language for the interface",
+          "Update your account information securely"
+        ]
+      },
+      "ready": {
+        "title": "You're All Set!",
+        "description": "Congratulations! You've completed the tutorial and are ready to boost your productivity with Taskify. If you need to review any feature, you can restart this tutorial from your profile.",
+        "tips": [
+          "Start by creating your first workspace",
+          "Explore different views to find your favorite",
+          "Invite your team to collaborate",
+          "Don't forget to customize your statuses"
+        ]
+      }
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "tasks": "Tasks",
+    "calendar": "Calendar",
+    "kanban": "Kanban",
+    "workspaces": "Workspaces",
+    "analytics": "Analytics",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "auth": {
+    "resetPassword": "Reset Password",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "login": {
+      "title": "Welcome back to Taskify!",
+      "subtitle": "We're glad to see you again! Let's get you logged in.",
+      "signIn": "Sign In",
+      "signUp": "Sign Up",
+      "enterCredentials": "Enter your credentials to continue",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "usernameOrEmailLabel": "Username or Email",
+      "usernameOrEmailPlaceholder": "Enter your username or email",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me",
+      "forgotPassword": "Forgot password?",
+      "validatingCredentials": "Validating credentials...",
+      "welcomeBack": "Welcome back!",
+      "successMessage": "You have successfully logged in!",
+      "loginDetails": "Login Details:",
+      "loginTime": "Login time:",
+      "status": "Status:",
+      "authenticated": "Authenticated",
+      "goToDashboard": "Go to Dashboard",
+      "dontHaveAccount": "Don't have an account? Sign up",
+      "invalidCredentials": "Invalid email or password. Please try again.",
+      "loginFailed": "Login Failed"
+    },
+    "register": {
+      "title": "Welcome to Taskify!",
+      "subtitle": "Let's start with a few steps to register your account!",
+      "personalInformation": "Personal Information",
+      "tellAboutYourself": "Tell us a little about yourself",
+      "firstNameLabel": "First Name",
+      "firstNamePlaceholder": "Enter your first name",
+      "lastNameLabel": "Last Name",
+      "lastNamePlaceholder": "Enter your last name (optional)",
+      "accountDetails": "Account Details",
+      "setupCredentials": "Set up your login credentials",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "usernameLabel": "Username",
+      "usernamePlaceholder": "Choose a username",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Create a strong password",
+      "creatingAccount": "Creating account...",
+      "congratulations": "Congratulations!",
+      "accountCreated": "Your account was created successfully!",
+      "accountSummary": "Account Summary:",
+      "name": "Name:",
+      "username": "Username:",
+      "accountCreatedStatus": "Account Created",
+      "goToLogin": "Go to Login",
+      "alreadyHaveAccount": "Already have an account?",
+      "registrationFailed": "Registration failed. Please try again."
+    },
+    "validation": {
+      "usernameRequired": "Username is required",
+      "passwordRequired": "Password is required",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Invalid Email",
+      "usernameMinLength": "Username need at least three characters",
+      "usernameMaxLength": "Username must be maximum 30 characters",
+      "passwordMinLength": "Password need at least 6 characters",
+      "firstNameRequired": "First name is required"
+    },
+    "stepper": {
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "forgotPassword": {
+      "title": "Forgot Password?",
+      "subtitle": "Enter your email address and we'll send you a link to reset your password.",
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "Enter your email",
+      "sendButton": "Send Reset Link",
+      "sending": "Sending...",
+      "backToLogin": "Remember your password? Sign in",
+      "backButton": "Back to Login",
+      "successTitle": "Check Your Email",
+      "successMessage": "We've sent a password reset link to",
+      "didntReceive": "Didn't receive the email? Check your spam folder.",
+      "resendEmail": "Resend Email",
+      "sendAnother": "Send Another Email",
+      "linkSentTitle": "Reset Link Sent!",
+      "linkSentMessage": "We've sent a password reset link to:",
+      "checkInbox": "Please check your email and click the link to reset your password. Don't forget to check your spam folder if you don't see the email in your inbox.",
+      "errors": {
+        "invalidEmail": "Invalid email",
+        "emailRequired": "Email is required",
+        "sendFailed": "Failed to send reset email. Please try again.",
+        "genericError": "Something went wrong. Please try again."
+      }
+    },
+    "resetPassword": {
+      "title": "Reset Password",
+      "subtitle": "Enter your new password below",
+      "newPasswordLabel": "New Password",
+      "newPasswordPlaceholder": "Enter your new password",
+      "confirmPasswordLabel": "Confirm New Password",
+      "confirmPasswordPlaceholder": "Confirm your new password",
+      "resetButton": "Reset Password",
+      "resetting": "Resetting...",
+      "backToLogin": "← Back to Login",
+      "successTitle": "Password Reset Successful!",
+      "successMessage": "Your password has been successfully reset. You can now log in with your new password.",
+      "redirecting": "Redirecting to login page in 3 seconds...",
+      "goToLogin": "Go to Login Now",
+      "errors": {
+        "invalidToken": "Invalid or missing reset token.",
+        "tokenExpired": "Failed to reset password. The link may have expired.",
+        "passwordTooShort": "Password must be at least 6 characters",
+        "passwordsDoNotMatch": "Passwords do not match",
+        "passwordsDoNotMatch8": "Password must be at least 8 characters",
+        "confirmRequired": "Please confirm your password",
+        "genericError": "Failed to reset password. Please try again."
+      }
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome to",
+    "appName": "Taskify",
+    "title": "Dashboard",
+    "subtitle": "Welcome back! Here's what's happening with your tasks.",
+    "stats": {
+      "totalTasks": "Total Tasks",
+      "toDoToday": "To do Today",
+      "inProgress": "In Progress",
+      "overdue": "Overdue"
+    },
+    "quickActions": "Quick Actions",
+    "actions": {
+      "createTask": {
+        "title": "Create New Task",
+        "description": "Add a new task to your workflow"
+      },
+      "newWorkspace": {
+        "title": "New Workspace",
+        "description": "Create a workspace for team collaboration"
+      },
+      "joinWorkspace": {
+        "title": "Join Workspace",
+        "description": "Join an existing workspace with invite code"
+      },
+      "viewCalendar": {
+        "title": "View Calendar",
+        "description": "Check your upcoming deadlines"
+      }
+    },
+    "typingText": {
+      "organize": "Organize your tasks efficiently",
+      "collaborate": "Collaborate with your team",
+      "track": "Track your progress",
+      "achieve": "Achieve your goals"
+    }
+  },
+  "kanban": {
+    "title": "Dynamic Kanban Board",
+    "subtitle": "Customize your workflow with dynamic status columns",
+    "searchPlaceholder": "Search tasks...",
+    "selectWorkspace": "Select Workspace",
+    "loadingTasks": "Loading tasks...",
+    "addTask": "Add task",
+    "addNewStatus": "New Status",
+    "statusNamePlaceholder": "Status name...",
+    "colorLabel": "Color:",
+    "untitled": "Untitled",
+    "cannotDeleteStatus": "Cannot delete status with tasks or in 'All Workspaces' view",
+    "confirmDeleteStatus": "Are you sure you want to delete this status? This action cannot be undone.",
+    "deleteStatusTitle": "Delete Status"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "View and manage your tasks by date",
+    "filters": "Filters",
+    "newTask": "New Task",
+    "weekdays": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
+    },
+    "workspace": "Workspace",
+    "allWorkspaces": "All Workspaces",
+    "status": "Status",
+    "allStatus": "All Status",
+    "priority": "Priority",
+    "allPriorities": "All Priorities",
+    "priorities": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "taskCount": {
+      "one": "task",
+      "other": "tasks"
+    },
+    "moreTasks": " more",
+    "noTasksForDate": "No tasks for this date",
+    "addTask": "Add Task",
+    "deleteTask": "Delete Task",
+    "deleteConfirmation": "Are you sure you want to delete this task? This action cannot be undone.",
+    "editTask": "Edit task"
+  },
+  "tasks": {
+    "title": "Title",
+    "description": "Description",
+    "status": "Status",
+    "priority": "Priority",
+    "dueDate": "Due Date",
+    "assignedTo": "Assigned To",
+    "workspace": "Workspace",
+    "newTask": "New Task",
+    "editTask": "Edit Task",
+    "deleteTask": "Delete Task",
+    "allTasks": "All Tasks",
+    "myTasks": "My Tasks",
+    "delete": "Delete",
+    "deleteConfirmation": "Are you sure you want to delete this task? This action cannot be undone.",
+    "cancel": "Cancel",
+    "priorities": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "URGENT": "Urgent"
+    }
+  },
+  "modals": {
+    "newTask": {
+      "title": "Create New Task",
+      "subtitle": "Add a new task to your workflow",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Enter task title...",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Add a description...",
+      "workspaceLabel": "Workspace",
+      "workspacePlaceholder": "Select workspace",
+      "statusLabel": "Status",
+      "statusPlaceholder": "Select status",
+      "priorityLabel": "Priority",
+      "dueDateLabel": "Due Date",
+      "estimatedHoursLabel": "Estimated Hours",
+      "estimatedHoursPlaceholder": "e.g., 4.5",
+      "actualHoursLabel": "Actual Hours",
+      "actualHoursPlaceholder": "e.g., 5",
+      "categoriesLabel": "Categories",
+      "newCategory": "+ New Category",
+      "newCategoryPlaceholder": "New category name...",
+      "addCategory": "Add",
+      "attachmentsLabel": "Attachments",
+      "uploadFiles": "Click to upload files",
+      "maxFileSize": "Max 10MB each",
+      "loadingCategories": "Loading categories...",
+      "createButton": "Create Task",
+      "creating": "Creating...",
+      "cancelButton": "Cancel",
+      "errors": {
+        "titleRequired": "Title is required",
+        "workspaceRequired": "Workspace is required",
+        "statusRequired": "Status is required"
+      }
+    },
+    "taskDetails": {
+      "title": "Task Details",
+      "saved": "Saved ",
+      "saving": "Saving...",
+      "tabs": {
+        "details": "Details",
+        "notes": "Notes",
+        "timeTracking": "Time Tracking"
+      },
+      "fields": {
+        "title": "Title",
+        "titlePlaceholder": "Enter task title...",
+        "description": "Description",
+        "descriptionPlaceholder": "Describe the task...",
+        "noDescription": "No description provided",
+        "status": "Status",
+        "priority": "Priority",
+        "dueDate": "Due Date",
+        "noDueDate": "No due date set",
+        "workspace": "Workspace",
+        "selectWorkspace": "Select Workspace",
+        "noWorkspace": "No workspace assigned",
+        "estimatedHours": "Estimated Hours",
+        "estimatedHoursPlaceholder": "Hours",
+        "noEstimation": "h estimated",
+        "noEstimationAlt": "No estimation",
+        "actualHours": "Actual Hours",
+        "actualHoursPlaceholder": "Hours",
+        "noTimeLogged": "h actual",
+        "noTimeLoggedAlt": "No time logged",
+        "assignedTo": "Assigned To",
+        "unassigned": "Unassigned",
+        "attachments": "Attachments",
+        "attachmentsLabel": "Attachments",
+        "uploadingFiles": "Uploading files...",
+        "dropFilesHere": "Drop files here or",
+        "browse": "browse",
+        "maxFileSize": "Maximum file size: 10MB",
+        "download": "Download",
+        "deleteAttachment": "Delete"
+      },
+      "statuses": {
+        "new": "New",
+        "inProgress": "In Progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "notes": {
+        "title": "Notes",
+        "placeholder": "Start writing your notes here...\nDocument your thoughts, research, and progress",
+        "characterCount": "characters",
+        "emptyTitle": "Your digital notebook awaits",
+        "emptyMessage": "Click above to start documenting thoughts, research, progress updates, or anything related to this task."
+      },
+      "footer": {
+        "autoSaveEnabled": "Auto-save enabled",
+        "unsavedChanges": "Unsaved changes"
+      }
+    },
+    "newWorkspace": {
+      "title": "Create New Workspace",
+      "subtitle": "Add a new workspace to your organization",
+      "nameLabel": "Workspace Name",
+      "namePlaceholder": "Enter workspace name...",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe your task...",
+      "cancelButton": "Cancel",
+      "createButton": "Create Workspace"
+    },
+    "joinWorkspace": {
+      "title": "Join Workspace",
+      "subtitle": "Enter an invite code to join a workspace",
+      "inviteCodeLabel": "Invite Code",
+      "inviteCodePlaceholder": "Enter 8-character invite code...",
+      "inviteCodeHint": "Invite codes are 8 characters long and case-insensitive",
+      "howToGetCode": "How to get an invite code:",
+      "steps": {
+        "step1": "Ask a workspace owner or admin to share the invite code",
+        "step2": "They can find it in their workspace sharing settings",
+        "step3": "Codes are unique to each workspace and can be regenerated"
+      },
+      "cancelButton": "Cancel",
+      "joinButton": "Join Workspace",
+      "joining": "Joining..."
+    },
+    "shareWorkspace": {
+      "title": "Share Workspace",
+      "subtitle": "Invite people to collaborate on ",
+      "tabs": {
+        "invite": "Invite People",
+        "inviteMobile": "Invite",
+        "members": "Members ",
+        "invitePeople": "Invite People"
+      },
+      "inviteCode": {
+        "title": "Share Invite Code",
+        "description": "Anyone with this code can join your workspace as a member.",
+        "loading": "Loading...",
+        "copy": "Copy",
+        "copied": "Copied!",
+        "regenerate": "Regenerate"
+      },
+      "inviteByEmail": {
+        "title": "Invite by Email",
+        "description": "Send direct invitations to specific users.",
+        "emailPlaceholder": "Enter email address...",
+        "roleLabel": "Role",
+        "roles": {
+          "member": "Member",
+          "admin": "Admin"
+        },
+        "sendButton": "Send Invite",
+        "sending": "Sending..."
+      },
+      "members": {
+        "noMembers": "No members found",
+        "owner": "Owner",
+        "member": "Member",
+        "admin": "Admin",
+        "joined": "Joined",
+        "removeMemberConfirm": "Are you sure you want to remove this member?",
+        "removeMember": "Remove Member"
+      }
+    }
+  },
+  "workspace": {
+    "name": "Name",
+    "description": "Description",
+    "members": "Members",
+    "owner": "Owner",
+    "createdAt": "Created",
+    "newWorkspace": "New Workspace",
+    "editWorkspace": "Edit Workspace",
+    "deleteWorkspace": "Delete Workspace",
+    "inviteMember": "Invite Member",
+    "management": {
+      "title": "Workspace Management",
+      "subtitle": "Manage your workspaces, members, and settings",
+      "newWorkspace": "New Workspace",
+      "searchPlaceholder": "Search workspaces...",
+      "stats": {
+        "members": "Members",
+        "tasks": "Tasks",
+        "created": "Created"
+      },
+      "actions": {
+        "editWorkspace": "Edit Workspace",
+        "deleteWorkspace": "Delete Workspace"
+      },
+      "deleteConfirmation": {
+        "title": "Delete Workspace",
+        "message": "Are you sure you want to delete this workspace? This action cannot be undone and will permanently delete all tasks and data.",
+        "cancel": "Cancel",
+        "delete": "Delete"
+      },
+      "pagination": {
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page  of "
+      },
+      "empty": {
+        "title": "No workspaces found",
+        "searchMessage": "Try adjusting your search terms",
+        "createMessage": "Create your first workspace to get started",
+        "createButton": "Create Workspace"
+      },
+      "toast": {
+        "deleted": "Workspace deleted",
+        "deletedMessage": "The workspace  has been deleted successfully.",
+        "noPermission": "No permission",
+        "noPermissionMessage": "You are not authorized to delete this workspace.",
+        "notFound": "Workspace not found",
+        "notFoundMessage": "The workspace may have already been deleted.",
+        "error": "Unexpected error",
+        "errorMessage": "Failed to delete."
+      }
+    }
+  },
+  "profile": {
+    "title": "Profile Settings",
+    "subtitle": "Manage your account settings and preferences",
+    "tabs": {
+      "general": "General",
+      "security": "Security"
+    },
+    "general": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "username": "Username",
+      "location": "Location",
+      "website": "Website",
+      "bio": "Bio",
+      "bioPlaceholder": "Tell us about yourself...",
+      "editProfile": "Edit Profile",
+      "saveChanges": "Save Changes",
+      "cancel": "Cancel",
+      "successMessage": "Profile updated successfully!",
+      "errorMessage": "Failed to update profile. Please try again."
+    },
+    "security": {
+      "changePassword": "Change Password",
+      "currentPassword": "Current Password",
+      "currentPasswordPlaceholder": "Enter current password",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "Enter new password (min 6 characters)",
+      "confirmPassword": "Confirm New Password",
+      "confirmPasswordPlaceholder": "Confirm new password",
+      "updatePassword": "Update Password",
+      "updating": "Updating...",
+      "errors": {
+        "fillAll": "Please fill in all password fields",
+        "noMatch": "New passwords don't match",
+        "minLength": "New password must be at least 6 characters long",
+        "generic": "Failed to change password"
+      },
+      "success": "Password changed successfully!"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Customize your Taskify experience",
+    "general": "General",
+    "appearance": "Appearance",
+    "language": "Language",
+    "languageDescription": "Choose your preferred language",
+    "theme": "Theme",
+    "themeDescription": "Choose your preferred theme",
+    "notifications": "Notifications",
+    "dataAccount": "Data & Account",
+    "selectLanguage": "Select Language",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "emailNotifications": "Email Notifications",
+    "emailNotificationsDescription": "Receive notifications via email",
+    "pushNotifications": "Push Notifications",
+    "pushNotificationsDescription": "Receive browser push notifications",
+    "taskReminders": "Task Reminders",
+    "taskRemindersDescription": "Get reminded about upcoming deadlines",
+    "teamUpdates": "Team Updates",
+    "teamUpdatesDescription": "Notifications about team activity",
+    "weeklyReports": "Weekly Reports",
+    "weeklyReportsDescription": "Receive weekly productivity summaries",
+    "generalSettings": "General Settings",
+    "appearanceSettings": "Appearance Settings",
+    "notificationSettings": "Notification Settings",
+    "dangerZone": "Danger Zone",
+    "deleteAccount": "Delete Account",
+    "deleteAccountDescription": "Permanently delete your account and all associated data. This action cannot be undone.",
+    "deleteAccountButton": "Delete Account",
+    "deleteConfirmation": "Type \"DELETE\" to confirm:",
+    "confirmDelete": "Confirm Delete",
+    "quickActions": "Quick Actions",
+    "signOut": "Sign out",
+    "changesSaved": "Changes are saved automatically",
+    "saved": "Saved"
+  },
+  "dashboardComponents": {
+    "activityFeed": {
+      "title": "Activity Feed",
+      "liveUpdates": "Live Updates",
+      "clearButton": "Clear",
+      "clearing": "Clearing...",
+      "noActivity": "No recent activity",
+      "refreshActivities": "Refresh activities",
+      "failedToLoad": "Failed to load activities",
+      "tryAgain": "Try again"
+    },
+    "overdueTasksAlert": {
+      "overdueTask": "Overdue Task",
+      "overdueTasks": "Overdue Tasks",
+      "criticalOne": "critical priority task",
+      "criticalMany": "critical priority tasks",
+      "needAttention": "need immediate attention",
+      "pastDue": "These tasks are past their due date and need attention",
+      "due": "Due",
+      "day": "day",
+      "days": "days",
+      "overdue": "overdue",
+      "viewAll": "View all",
+      "overdueTasks2": "overdue tasks",
+      "reviewButton": "Review Overdue Tasks",
+      "rescheduleAll": "Reschedule All"
+    }
+  },
+  "errors": {
+    "genericError": "An error occurred",
+    "networkError": "Network error. Please check your connection.",
+    "unauthorized": "Unauthorized access",
+    "notFound": "Resource not found",
+    "serverError": "Server error. Please try again later."
+  },
+  "components": {
+    "activityFeed": {
+      "clearActivities": "Clear activities",
+      "clearing": "Clearing...",
+      "clear": "Clear"
+    },
+    "taskHeader": {
+      "title": "Tasks",
+      "subtitle": "Manage and organize your tasks efficiently"
+    },
+    "notificationCenter": {
+      "notifications": "Notifications",
+      "markAllRead": "Mark all as read",
+      "markAsRead": "Mark as read",
+      "deleteNotification": "Delete notification",
+      "noNotifications": "No notifications yet",
+      "viewAll": "View all notifications",
+      "justNow": "Just now",
+      "minutesAgo": "{{count}}m ago",
+      "hoursAgo": "{{count}}h ago",
+      "daysAgo": "{{count}}d ago"
+    },
+    "taskFilters": {
+      "workspace": "Workspace",
+      "selectWorkspace": "Select Workspace",
+      "searchTasks": "Search tasks...",
+      "addTask": "Add Task"
+    },
+    "statusManagement": {
+      "title": "Manage Task Statuses",
+      "loading": "Loading statuses...",
+      "newStatusPlaceholder": "New status name",
+      "createError": "Error creating status",
+      "createSuccess": "New status created!",
+      "updateError": "Failed to update status",
+      "updateSuccess": "Status updated!",
+      "deleteConfirm": "Are you sure? Deleting a status cannot be undone.",
+      "deleteError": "Failed to delete status. It may be in use.",
+      "deleteSuccess": "Status deleted.",
+      "validationError": "Status name cannot be empty.",
+      "couldNotLoad": "Could not load statuses.",
+      "validation": "Validation"
+    },
+    "fileUpload": {
+      "dropFilesHere": "Drop files here",
+      "uploadFiles": "Upload files",
+      "dragAndDrop": "Drag and drop files here, or click to select files",
+      "maxFilesAndSize": "Maximum {{maxFiles}} files, {{maxSize}}MB each",
+      "tooManyFiles": "Too many files",
+      "maxFilesAllowed": "Maximum {{maxFiles}} files allowed",
+      "invalidFile": "Invalid file",
+      "fileSizeExceeds": "File size exceeds {{maxSize}} MB limit",
+      "fileTypeNotAccepted": "File type not accepted. Accepted types: ",
+      "uploadSuccess": "File uploaded successfully",
+      "uploadFailed": "Upload failed"
+    },
+    "attachmentList": {
+      "failedToLoad": "Failed to load attachments",
+      "noAttachments": "No attachments yet",
+      "attachments": "Attachments",
+      "uploadFile": "Upload File",
+      "preview": "Preview",
+      "download": "Download",
+      "delete": "Delete",
+      "loadMore": "Load more attachments",
+      "uploadAttachment": "Upload Attachment",
+      "deleteTitle": "Delete Attachment",
+      "deleteMessage": "Are you sure you want to delete this attachment? This action cannot be undone.",
+      "deleteConfirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "bulkOperations": {
+      "selected": "selected",
+      "task": "task",
+      "tasks": "tasks",
+      "update": "Update",
+      "delete": "Delete",
+      "updateTitle": "Update",
+      "statusOptional": "Status (optional)",
+      "keepCurrent": "Keep current",
+      "toDo": "To Do",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "priorityOptional": "Priority (optional)",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent",
+      "assigneeOptional": "Assignee (optional)",
+      "unassign": "Unassign",
+      "willBeUnassigned": "Will be unassigned",
+      "cancel": "Cancel",
+      "updating": "Updating...",
+      "updateTasks": "Update Tasks",
+      "deleteTitle": "Delete Multiple Tasks",
+      "deleteMessage": "Are you sure you want to delete task(s)? This action cannot be undone.",
+      "deleteConfirm": "Delete"
+    },
+    "fileUploadModal": {
+      "title": "Upload Files",
+      "subtitle": "Upload files to attach to task",
+      "done": "Done",
+      "cancel": "Cancel",
+      "filesUploadedPlural": "files uploaded successfully"
+    },
+    "workspaceModal": {
+      "createTitle": "Create New Workspace",
+      "editTitle": "Edit Workspace",
+      "createSubtitle": "Set up a new workspace for your team",
+      "editSubtitle": "Manage workspace settings and members",
+      "details": "Details",
+      "members": "Members ({{count}})",
+      "workspaceName": "Workspace Name",
+      "namePlaceholder": "Enter workspace name...",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe your workspace...",
+      "cancel": "Cancel",
+      "createWorkspace": "Create Workspace",
+      "updateWorkspace": "Update Workspace",
+      "workspaceCreated": "Workspace created successfully!",
+      "workspaceUpdated": "Workspace updated successfully!",
+      "failed": "Failed to {{mode}} workspace",
+      "inviteCode": "Workspace Invite Code",
+      "loading": "Loading...",
+      "noInviteCode": "No invite code available",
+      "copy": "Copy",
+      "regenerate": "Regenerate",
+      "inviteNewMember": "Invite New Member",
+      "emailPlaceholder": "Enter email address...",
+      "member": "Member",
+      "admin": "Admin",
+      "invite": "Invite",
+      "currentMembers": "Current Members ({{count}})",
+      "noMembers": "No members yet",
+      "promoteToAdmin": "Promote to Admin",
+      "demoteToMember": "Demote to Member",
+      "removeMember": "Remove Member",
+      "userInvited": "User invited successfully!",
+      "failedToInvite": "Failed to invite user",
+      "roleUpdated": "Member role updated successfully!",
+      "failedToUpdateRole": "Failed to update member role",
+      "memberRemoved": "Member removed successfully!",
+      "failedToRemoveMember": "Failed to remove member",
+      "inviteCodeRegenerated": "Invite code regenerated!",
+      "failedToRegenerate": "Failed to regenerate invite code",
+      "inviteCodeCopied": "Invite code copied to clipboard!",
+      "failedToCopy": "Failed to copy invite code"
+    },
+    "workspaceInvitations": {
+      "title": "Workspace Invitations",
+      "invitedBy": "Invited by",
+      "invitedToJoin": "You have been invited to join",
+      "asA": "as a",
+      "invited": "Invited",
+      "accept": "Accept",
+      "decline": "Decline"
+    },
+    "workspaceSettings": {
+      "yourWorkspaces": "Your Workspaces",
+      "member": "member",
+      "members": "members",
+      "shareWorkspace": "Share Workspace",
+      "membersAndSharing": "Members & Sharing",
+      "taskStatuses": "Task Statuses",
+      "noMembers": "No members found",
+      "failedToLoad": "Failed to load workspaces",
+      "failedToLoadData": "Failed to load workspace data",
+      "noWorkspaces": "No workspaces found. Create one to get started."
+    },
+    "enhancedTaskCard": {
+      "active": "ACTIVE",
+      "checklistProgress": "Checklist Progress",
+      "blocked": "Blocked",
+      "subtasks": "subtasks",
+      "more": "more",
+      "startTimer": "Start Timer",
+      "markComplete": "Mark Complete",
+      "hours": "h"
+    },
+    "timeTrackingPanel": {
+      "running": "Running",
+      "by": "By",
+      "editDescription": "Edit description",
+      "deleteEntry": "Delete entry",
+      "started": "Started",
+      "ended": "Ended",
+      "descriptionPlaceholder": "Add a description for this time entry...",
+      "save": "Save",
+      "cancel": "Cancel",
+      "deleteTitle": "Delete Time Entry",
+      "deleteMessage": "Are you sure you want to delete this time entry? This action cannot be undone.",
+      "delete": "Delete",
+      "loading": "Loading time tracking data...",
+      "title": "Time Tracking",
+      "subtitle": "Monitor and manage your time spent on this task",
+      "session": "session",
+      "sessions": "sessions",
+      "timerRunning": "Timer Running",
+      "stopTimer": "Stop Timer",
+      "startTimer": "Start Timer",
+      "startNewSession": "Start New Session",
+      "startNewSessionSubtitle": "Add an optional description and begin tracking",
+      "whatWorkingOn": "What are you working on? (optional)",
+      "readyToTrack": "Ready to Track Time",
+      "readyToTrackSubtitle": "Start a new time tracking session for this task",
+      "startTimeTracking": "Start Time Tracking",
+      "timeEntries": "Time Entries",
+      "noEntriesTitle": "No time entries yet",
+      "noEntriesSubtitle": "Start tracking to see your logged time entries here"
+    }
+  }
+}

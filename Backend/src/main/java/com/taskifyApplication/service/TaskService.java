@@ -1,0 +1,1069 @@
+package com.taskifyApplication.service;
+
+import com.taskifyApplication.dto.AttachmentDto.AttachmentResponseDTO;
+import com.taskifyApplication.dto.CategoryDto.CategoryResponseDTO;
+import com.taskifyApplication.dto.TaskDto.*;
+import com.taskifyApplication.dto.TaskDto.TaskSummaryDTO;
+import com.taskifyApplication.dto.TaskStatusDto.TaskStatusDTO;
+import com.taskifyApplication.dto.UserDto.UserDTO;
+import com.taskifyApplication.dto.UserDto.UserSummaryDTO;
+import com.taskifyApplication.dto.WorkspaceDto.WorkspaceNameDTO;
+import com.taskifyApplication.dto.WorkspaceDto.WorkspaceResponseDTO;
+import com.taskifyApplication.dto.common.PageResponse;
+import com.taskifyApplication.exception.*;
+import com.taskifyApplication.model.*;
+import com.taskifyApplication.repository.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class TaskService {
+    // region REPOSITORIES
+
+
+    private final TaskRepository taskRepository;
+
+    private final WorkspaceRepository workspaceRepository;
+
+    private final CategoryRepository categoryRepository;
+
+    private final WorkspaceMemberRepository workspaceMemberRepository;
+
+    private final UserRepository userRepository;
+
+    private final ValidationService validationService;
+
+    private final WebSocketService webSocketService;
+
+    private final ActivityService activityService;
+
+    private final AttachmentService attachmentService;
+
+    private final TimeTrackingRepository timeTrackingRepository;
+
+    private final TaskStatusRepository taskStatusRepository;
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    private final NotificationOrchestratorService notifier;
+
+    private final MessageService messageService;
+
+    // endregion
+
+    // region PUBLIC FUNCTIONS SERVICE
+
+    public PageResponse<TaskSummaryDTO> getAllTasksFromUser(Pageable pageable, Long workspaceId, Long statusId, PriorityEnum priority) {
+        User currentUser = getCurrentUser();
+
+        // Use the new query that fetches all tasks from user workspaces, not just assigned tasks
+        Page<Task> taskPage = taskRepository.findAllTasksFromUserWorkspaces(currentUser, workspaceId, statusId, priority, pageable);
+
+        List<TaskSummaryDTO> taskSummaries = taskPage.getContent().stream()
+                .map(this::convertToTaskSummaryDto)
+                .collect(Collectors.toList());
+
+        return PageResponse.<TaskSummaryDTO>builder()
+                .content(taskSummaries)
+                .totalElements(taskPage.getTotalElements())
+                .page(taskPage.getNumber())
+                .totalPages(taskPage.getTotalPages())
+                .size(taskPage.getSize())
+                .first(taskPage.isFirst())
+                .last(taskPage.isLast())
+                .empty(taskPage.isEmpty())
+                .build();
+    }
+
+    public PageResponse<TaskSummaryDTO> getAllTasksFromWorkspace(Long workspaceId, Pageable pageable, Long statusId, PriorityEnum priority) {
+        User currentUser = getCurrentUser();
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    messageService.getMessage("error.workspace.notfound", workspaceId)
+                ));
+
+        if (!workspaceRepository.accessibleForUser(currentUser, workspaceId)) {
+            throw new ForbiddenException(messageService.getMessage("error.workspace.no.permission"));
+        }
+        
+        Page<Task> taskPage;
+        if (statusId != null || priority != null) {
+            taskPage = taskRepository.findByWorkspaceWithFiltersPageable(workspace, statusId, priority, pageable);
+        } else {
+            taskPage = taskRepository.findByWorkspace(workspace, pageable);
+        }
+        
+        List<TaskSummaryDTO> taskSummaries = taskPage.getContent().stream()
+                .map(this::convertToTaskSummaryDto)
+                .collect(Collectors.toList());
+
+        return PageResponse.<TaskSummaryDTO>builder()
+                .content(taskSummaries)
+                .totalElements(taskPage.getTotalElements())
+                .page(taskPage.getNumber())
+                .totalPages(taskPage.getTotalPages())
+                .size(taskPage.getSize())
+                .first(taskPage.isFirst())
+                .last(taskPage.isLast())
+                .empty(taskPage.isEmpty())
+                .build();
+    }
+
+    public TaskDetailDTO getTaskById(Long taskId) {
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
+
+        User currentUser = getCurrentUser();
+        if (!task.canView(currentUser)) {
+            throw new ForbiddenException(messageService.getMessage("error.task.view.forbidden"));
+        }
+
+        TaskDetailDTO dto = convertToTaskDetailDto(task);
+
+        if (task.getAssignedTo() != null) {
+            dto.getAssignedTo().setCreatedAt(task.getAssignedTo().getCreatedAt().toOffsetDateTime());
+        }
+        dto.setIsOverdue(task.getDueDate() != null &&
+                task.getDueDate().isBefore(LocalDateTime.now()) &&
+                (task.getStatus() != null && !TaskStatusType.isCompleted(task.getStatus().getName())));
+        if (task.getDueDate() != null) {
+            dto.setDaysUntilDue((int) ChronoUnit.DAYS.between(LocalDateTime.now(), task.getDueDate()));
+        }
+
+        return dto;
+    }
+
+    @Transactional(isolation = Isolation.SERIALIZABLE)
+    public TaskResponseDTO createTask(CreateTaskDTO createTaskDTO) {
+        User currentUser = getCurrentUser();
+
+        Workspace workspace = workspaceRepository.findById(createTaskDTO.getWorkspaceId())
+                .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
+
+        List<Category> categories = new ArrayList<>();
+        if (createTaskDTO.getCategoryIds() != null && !createTaskDTO.getCategoryIds().isEmpty()) {
+            categories = categoryRepository.findAllById(createTaskDTO.getCategoryIds());
+        }
+
+        // CRITICAL FIX: Check for duplicate with SERIALIZABLE isolation to prevent race condition
+        if (taskRepository.existsByTitleAndWorkspace(createTaskDTO.getTitle(), workspace)) {
+            throw new DuplicateResourceException(messageService.getMessage("error.task.duplicate.title"));
+        }
+
+        TaskStatus status;
+        if (createTaskDTO.getStatusId() != null) {
+            status = taskStatusRepository.findById(createTaskDTO.getStatusId())
+                    .orElseThrow(() -> new IllegalArgumentException("Status not found"));
+            if (!status.getWorkspace().getId().equals(workspace.getId())) {
+                throw new InvalidFormatException(messageService.getMessage("error.task.status.wrong.workspace"));
+            }
+        } else {
+            status = workspace.getTaskStatuses().stream()
+                    .min((s1, s2) -> Integer.compare(s1.getOrder(), s2.getOrder()))
+                    .orElseThrow(() -> new InvalidFormatException("Workspace does not have any default statuses."));
+        }
+
+        String sanitizedTitle = validationService.sanitizeString(createTaskDTO.getTitle());
+        String sanitizedDescription = validationService.sanitizeHtml(createTaskDTO.getDescription());
+
+        Task task = Task.builder()
+                .title(sanitizedTitle)
+                .description(sanitizedDescription)
+                .status(status)
+                .priority(createTaskDTO.getPriority() != null ? createTaskDTO.getPriority() : PriorityEnum.MEDIUM)
+                .dueDate(createTaskDTO.getDueDate())
+                .estimatedHours(createTaskDTO.getEstimatedHours())
+                .actualHours(createTaskDTO.getActualHours())
+                .assignedTo(currentUser)
+                .workspace(workspace)
+                .categories(categories)
+                .build();
+
+        task = taskRepository.save(task);
+
+        if (createTaskDTO.getAttachments() != null && !createTaskDTO.getAttachments().isEmpty()) {
+            final Task savedTask = task;
+            createTaskDTO.getAttachments().forEach(file ->
+                    attachmentService.uploadAttachment(file, savedTask.getId(), savedTask.getWorkspace().getId(), null));
+            entityManager.refresh(task);
+        }
+
+        activityService.logTaskCreated(task, currentUser);
+
+        if (task.getAssignedTo() != null && !task.getAssignedTo().equals(currentUser)) {
+            notifier.notifyUserOfTaskAssignment(currentUser, task.getAssignedTo(), task);
+        }
+
+        webSocketService.notifyWorkspaceTaskUpdate(
+                workspace.getId(),
+                convertToTaskSummaryDto(task),
+                "CREATED",
+                currentUser
+        );
+
+        return convertToTaskResponseDto(task);
+    }
+
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.SERIALIZABLE)
+    public void deleteTask(Long taskId) {
+        User currentUser = getCurrentUser();
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
+
+        if (!task.canEdit(currentUser)) {
+            throw new ForbiddenException(messageService.getMessage("error.task.delete.forbidden"));
+        }
+
+        // CRITICAL FIX: Delete all related entities atomically with SERIALIZABLE isolation
+        // Delete time tracking entries
+        List<TimeTracking> timeTrackings = timeTrackingRepository.findByTaskIdOrderByCreatedAtDesc(taskId);
+        if(!timeTrackings.isEmpty()){
+            timeTrackingRepository.deleteByTaskId(taskId);
+        }
+
+        // Nullify activity references
+        entityManager.createQuery("UPDATE Activity a SET a.task = null WHERE a.task.id = :taskId")
+                .setParameter("taskId", taskId)
+                .executeUpdate();
+
+        // Delete task history entries
+        entityManager.createQuery("DELETE FROM TaskHistory th WHERE th.task.id = :taskId")
+                .setParameter("taskId", taskId)
+                .executeUpdate();
+
+        // Delete task (cascades to attachments via entity relationship)
+        taskRepository.deleteById(taskId);
+    }
+
+    public TaskResponseDTO updateTask(Long taskId, UpdateTaskDTO updateTaskDTO) {
+        User currentUser = getCurrentUser();
+
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
+
+        if (!task.canEdit(currentUser)) {
+            throw new ForbiddenException(messageService.getMessage("error.task.edit.forbidden"));
+        }
+
+        if (updateTaskDTO.getTitle() != null) {
+            if (!task.getTitle().equals(updateTaskDTO.getTitle()) &&
+                    taskRepository.existsByTitleAndWorkspace(updateTaskDTO.getTitle(), task.getWorkspace())) {
+                throw new DuplicateResourceException(messageService.getMessage("error.task.duplicate.title"));
+            }
+            task.setTitle(validationService.sanitizeString(updateTaskDTO.getTitle()));
+        }
+
+        if (updateTaskDTO.getDescription() != null) {
+            task.setDescription(validationService.sanitizeHtml(updateTaskDTO.getDescription()));
+        }
+
+        if (updateTaskDTO.getNotes() != null) {
+            task.setNotes(validationService.sanitizeHtml(updateTaskDTO.getNotes()));
+        }
+
+        if (updateTaskDTO.getStatusId() != null) {
+            TaskStatus newStatus = taskStatusRepository.findById(updateTaskDTO.getStatusId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Status not found"));
+            if (!newStatus.getWorkspace().getId().equals(task.getWorkspace().getId())) {
+                throw new BadRequestException(messageService.getMessage("error.task.status.mismatch"));
+            }
+            task.setStatus(newStatus);
+        }
+
+        if (updateTaskDTO.getPriority() != null) {
+            task.setPriority(updateTaskDTO.getPriority());
+        }
+
+        // CRITICAL FIX: Only update dueDate if explicitly provided in the request
+        // This prevents drag-and-drop status changes from clearing the due date
+        // Note: To explicitly clear a date, the frontend must send an empty string or a special marker
+        if (updateTaskDTO.getDueDate() != null) {
+            task.setDueDate(updateTaskDTO.getDueDate());
+        }
+
+        if (updateTaskDTO.getEstimatedHours() != null) {
+            task.setEstimatedHours(updateTaskDTO.getEstimatedHours());
+        }
+
+        if (updateTaskDTO.getActualHours() != null) {
+            task.setActualHours(updateTaskDTO.getActualHours());
+        }
+
+        if (updateTaskDTO.getCategoryIds() != null) {
+            List<Category> categories = categoryRepository.findAllById(updateTaskDTO.getCategoryIds());
+            if (categories.size() != updateTaskDTO.getCategoryIds().size()) {
+                throw new ResourceNotFoundException(messageService.getMessage("error.task.categories.notfound"));
+            }
+            task.setCategories(categories);
+        }
+
+        User previousAssignedUser = task.getAssignedTo();
+        
+        if (updateTaskDTO.getWorkspaceId() != null) {
+            Workspace workspace = workspaceRepository.findById(updateTaskDTO.getWorkspaceId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + updateTaskDTO.getWorkspaceId()));
+            task.setWorkspace(workspace);
+         }
+
+        if (updateTaskDTO.getAssignedToId() != null) {
+            User assignedUser = userRepository.findById(updateTaskDTO.getAssignedToId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + updateTaskDTO.getAssignedToId()));
+
+            if (task.getWorkspace() != null) {
+                boolean isMember = workspaceMemberRepository.existsByWorkspaceAndUser(task.getWorkspace(), assignedUser);
+                if (!isMember) {
+                    throw new ForbiddenException(messageService.getMessage("error.task.user.not.member", updateTaskDTO.getAssignedToId()));
+                }
+            }
+
+            task.setAssignedTo(assignedUser);
+        }
+        
+        task = taskRepository.save(task);
+
+        activityService.logTaskUpdated(task, currentUser);
+
+        if (task.getStatus() != null && TaskStatusType.isCompleted(task.getStatus().getName())) {
+            task.setCompletedAt(java.time.OffsetDateTime.now());
+            taskRepository.save(task);
+            activityService.logTaskCompleted(task, currentUser);
+        }
+
+        User newAssignedUser = task.getAssignedTo();
+
+        if (newAssignedUser != null && 
+            !newAssignedUser.equals(currentUser) && 
+            !newAssignedUser.equals(previousAssignedUser)) {
+            notifier.notifyUserOfTaskAssignment(currentUser, newAssignedUser, task);
+        }
+
+        String action = newAssignedUser != null && !newAssignedUser.equals(previousAssignedUser) ? "ASSIGNED" : "UPDATED";
+        webSocketService.notifyWorkspaceTaskUpdate(
+            task.getWorkspace().getId(), 
+            convertToTaskSummaryDto(task), 
+            action, 
+            currentUser
+        );
+
+        TaskResponseDTO dto = convertToTaskResponseDto(task);
+        dto.setIsOverdue(task.getDueDate() != null &&
+                task.getDueDate().isBefore(LocalDateTime.now()) &&
+                !TaskStatusType.isCompleted(task.getStatus().getName()));
+        if (task.getDueDate() != null) {
+            dto.setDaysUntilDue((int) ChronoUnit.DAYS.between(LocalDateTime.now(), task.getDueDate()));
+        }
+
+        return dto;
+    }
+
+    public DashboardStatsDTO getDashboardStats() {
+        User currentUser = getCurrentUser();
+        DashboardStatsDTO dashboardStats = new DashboardStatsDTO();
+
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.plusDays(1).atStartOfDay();
+
+        List<String> completedStatusNames = TaskStatusType.COMPLETED.getVariants();
+
+        List<Task> userTasks = taskRepository.findByAssignedTo(currentUser);
+        List<String> statusesToExclude = List.of(
+                "Completed","Cancelled", "Concluido", "Cancelado", "Cancelada", "Completa"
+        );
+        dashboardStats.setTotalTasks(userTasks.size());
+        dashboardStats.setToDoToday(taskRepository.countTasksDueToday(currentUser, startOfDay, endOfDay, completedStatusNames));
+        dashboardStats.setOverdue(taskRepository.countOverdueTasks(currentUser, LocalDateTime.now(), statusesToExclude));
+
+        // Try to count tasks with any variant of IN_PROGRESS status
+        Integer inProgressCount = 0;
+        for (String statusName : TaskStatusType.IN_PROGRESS.getVariants()) {
+            Integer count = taskRepository.countByUserAndStatusName(currentUser, statusName);
+            if (count != null && count > 0) {
+                inProgressCount = count;
+                break;
+            }
+        }
+        dashboardStats.setInProgress(inProgressCount);
+
+        int totalEstimated = userTasks.stream().mapToInt(task -> task.getEstimatedHours() != null ? task.getEstimatedHours() : 0).sum();
+        int totalActual = userTasks.stream().mapToInt(task -> task.getActualHours() != null ? task.getActualHours() : 0).sum();
+
+        int completedEstimated = userTasks.stream()
+                .filter(task -> task.getStatus() != null && completedStatusNames.contains(task.getStatus().getName().toUpperCase()))
+                .mapToInt(task -> task.getEstimatedHours() != null ? task.getEstimatedHours() : 0)
+                .sum();
+
+        dashboardStats.setTotalEstimatedHours(totalEstimated);
+        dashboardStats.setTotalActualHours(totalActual);
+        dashboardStats.setCompletedTasksEstimatedHours(completedEstimated);
+
+        if (totalEstimated > 0) {
+            dashboardStats.setEstimatedVsActualRatio((double) totalActual / totalEstimated);
+        } else {
+            dashboardStats.setEstimatedVsActualRatio(0.0);
+        }
+
+        return dashboardStats;
+    }
+
+    public List<TaskSummaryDTO> getAllTasksByStatus(Long statusId, Long workspaceId, Integer year, Integer month) {
+        User currentUser = getCurrentUser();
+
+        // CRITICAL FIX: For Kanban view, ignore year/month filtering to show all tasks
+        // Date filtering should only apply to Calendar view which uses getTasksForDateRange
+        List<Task> tasks;
+        if (workspaceId != null) {
+            Workspace workspace = workspaceRepository.findById(workspaceId).orElse(null);
+            if (workspace == null) {
+                return List.of();
+            }
+
+            if (!canUserAccessWorkspace(workspace, currentUser)) {
+                throw new IllegalArgumentException(messageService.getMessage("error.task.workspace.no.access"));
+            }
+
+            tasks = taskRepository.findByWorkspaceWithFilters(workspace, statusId, null);
+        } else {
+            // Get all tasks from user's workspaces by status
+            tasks = taskRepository.findAllTasksFromUserWorkspacesByStatus(currentUser, statusId, null);
+        }
+
+        return tasks.stream()
+                .filter(task -> task.canView(currentUser))
+                .map(this::convertToTaskSummaryDto)
+                .collect(Collectors.toList());
+    }
+
+
+    //endregion
+
+    // region PRIVATE AUXILIAR FUNCTIONS
+
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+    }
+
+    public TaskStatusDTO convertToTaskStatusDto(TaskStatus status) {
+        TaskStatusDTO taskStatusDTO = new TaskStatusDTO();
+        taskStatusDTO.setColor(status.getColor());
+        taskStatusDTO.setName(status.getName());
+        taskStatusDTO.setId(status.getId());
+        return taskStatusDTO;
+    }
+
+    public TaskSummaryDTO convertToTaskSummaryDto(Task task) {
+        TaskSummaryDTO dto = new TaskSummaryDTO();
+        dto.setId(task.getId());
+        dto.setTitle(task.getTitle());
+        dto.setDescription(task.getDescription());
+        dto.setStatus(convertToTaskStatusDto(task.getStatus()));
+        dto.setPriority(task.getPriority());
+        dto.setDueDate(task.getDueDate());
+        dto.setProgress(task.getProgress());
+        dto.setHasAttachments(task.getAttachments() != null && !task.getAttachments().isEmpty());
+
+        if (task.getAssignedTo() != null) {
+            dto.setAssignedToName(task.getAssignedTo().getFirstName() + " " + task.getAssignedTo().getLastName());
+            
+            UserSummaryDTO assignedUser = new UserSummaryDTO();
+            assignedUser.setId(task.getAssignedTo().getId());
+            assignedUser.setUsername(task.getAssignedTo().getUsername());
+            assignedUser.setFirstName(task.getAssignedTo().getFirstName());
+            assignedUser.setLastName(task.getAssignedTo().getLastName());
+            assignedUser.setEmail(task.getAssignedTo().getEmail());
+            dto.setAssignedTo(assignedUser);
+        }
+
+        if (task.getCategories() != null && !task.getCategories().isEmpty()) {
+            dto.setCategoryNames(task.getCategories().stream()
+                    .map(Category::getName)
+                    .collect(Collectors.toList()));
+        }
+        if (task.getWorkspace() != null) {
+            dto.setWorkspace(new WorkspaceNameDTO(task.getWorkspace().getId(), task.getWorkspace().getName()));
+        }
+
+        return dto;
+    }
+
+    private TaskDetailDTO convertToTaskDetailDto(Task task) {
+        TaskDetailDTO dto = new TaskDetailDTO();
+        dto.setId(task.getId());
+        dto.setTitle(task.getTitle());
+        dto.setDescription(task.getDescription());
+        dto.setNotes(task.getNotes());
+        dto.setStatus(convertToTaskStatusDto(task.getStatus()));
+        dto.setPriority(task.getPriority());
+        dto.setDueDate(task.getDueDate());
+        dto.setCreatedAt(task.getCreatedAt());
+        dto.setEstimatedHours(task.getEstimatedHours());
+        dto.setActualHours(task.getActualHours());
+
+        if (task.getWorkspace() != null) {
+            WorkspaceResponseDTO workspaceDto = new WorkspaceResponseDTO();
+            workspaceDto.setName(task.getWorkspace().getName());
+            workspaceDto.setDescription(task.getWorkspace().getDescription());
+            workspaceDto.setCreatedAt(task.getWorkspace().getCreatedAt());
+            workspaceDto.setUpdatedAt(task.getWorkspace().getUpdatedAt());
+            workspaceDto.setInviteCode(task.getWorkspace().getInviteCode());
+            dto.setWorkspace(workspaceDto);
+        }
+
+        if (task.getCategories() != null && !task.getCategories().isEmpty()) {
+            List<CategoryResponseDTO> categoryDtos = task.getCategories().stream()
+                    .map(category -> {
+                        CategoryResponseDTO categoryDto = new CategoryResponseDTO();
+                        categoryDto.setId(category.getId());
+                        categoryDto.setName(category.getName());
+                        categoryDto.setDescription(category.getDescription());
+                        return categoryDto;
+                    })
+                    .collect(Collectors.toList());
+            dto.setCategories(categoryDtos);
+        }
+
+        if (task.getAssignedTo() != null) {
+            UserDTO userDto = new UserDTO();
+            userDto.setId(task.getAssignedTo().getId());
+            userDto.setFirstName(task.getAssignedTo().getFirstName());
+            userDto.setLastName(task.getAssignedTo().getLastName());
+            userDto.setEmail(task.getAssignedTo().getEmail());
+            userDto.setUsername(task.getAssignedTo().getUsername());
+            userDto.setCreatedAt(task.getAssignedTo().getCreatedAt().toOffsetDateTime());
+            dto.setAssignedTo(userDto);
+        }
+
+        if (task.getDueDate() != null) {
+            dto.setIsOverdue(task.getDueDate().isBefore(LocalDateTime.now())
+                    && !TaskStatusType.isCompleted(task.getStatus().getName()));
+            dto.setDaysUntilDue((int) ChronoUnit.DAYS.between(LocalDateTime.now(), task.getDueDate()));
+        } else {
+            dto.setIsOverdue(false);
+        }
+
+        if (task.getAttachments() != null && !task.getAttachments().isEmpty()) {
+            dto.setAttachments(task.getAttachments().stream()
+                    .map(this::convertToAttachmentResponseDto)
+                    .collect(Collectors.toList()));
+        }
+
+        return dto;
+    }
+
+    private AttachmentResponseDTO convertToAttachmentResponseDto(Attachment attachment) {
+        // Vamos usar o construtor com Lombok para um código mais limpo
+        // ou setters, se preferir. Abaixo, a versão com setters.
+        AttachmentResponseDTO dto = new AttachmentResponseDTO();
+
+        dto.setId(attachment.getId());
+
+        dto.setOriginalName(attachment.getOriginalName());
+        dto.setFilePath(attachment.getFilePath());
+
+        dto.setMimeType(attachment.getMimeType());
+        dto.setSize(attachment.getSize());
+        dto.setUploadedAt(attachment.getUploadedAt());
+
+        if (attachment.getUploadedBy() != null) {
+            User uploadedBy = attachment.getUploadedBy();
+            UserSummaryDTO userDto = new UserSummaryDTO(
+                    uploadedBy.getId(),
+                    uploadedBy.getUsername(),
+                    uploadedBy.getFirstName(),
+                    uploadedBy.getLastName(),
+                    uploadedBy.getEmail()
+            );
+            dto.setUploadedBy(userDto);
+        }
+
+        return dto;
+    }
+
+    private TaskResponseDTO convertToTaskResponseDto(Task task) {
+        TaskResponseDTO dto = new TaskResponseDTO();
+        dto.setId(task.getId());
+        dto.setTitle(task.getTitle());
+        dto.setDescription(task.getDescription());
+        dto.setStatus(convertToTaskStatusDto(task.getStatus()));
+        dto.setPriority(task.getPriority());
+        dto.setDueDate(task.getDueDate());
+        dto.setCreatedAt(task.getCreatedAt());
+
+        if (task.getWorkspace() != null) {
+            WorkspaceNameDTO workspaceDto = new WorkspaceNameDTO();
+            workspaceDto.setId(task.getWorkspace().getId());
+            workspaceDto.setName(task.getWorkspace().getName());
+            dto.setWorkspace(workspaceDto);
+        }
+
+        if (task.getCategories() != null && !task.getCategories().isEmpty()) {
+            List<CategoryResponseDTO> categoryDtos = task.getCategories().stream()
+                    .map(category -> {
+                        CategoryResponseDTO categoryDto = new CategoryResponseDTO();
+                        categoryDto.setId(category.getId());
+                        categoryDto.setName(category.getName());
+                        return categoryDto;
+                    })
+                    .collect(Collectors.toList());
+            dto.setCategories(categoryDtos);
+        }
+
+        if (task.getAssignedTo() != null) {
+            UserSummaryDTO userDto = new UserSummaryDTO();
+            userDto.setId(task.getAssignedTo().getId());
+            userDto.setUsername(task.getAssignedTo().getUsername());
+            userDto.setFirstName(task.getAssignedTo().getFirstName());
+            userDto.setLastName(task.getAssignedTo().getLastName());
+            userDto.setEmail(task.getAssignedTo().getEmail());
+            dto.setAssignedTo(userDto);
+        }
+
+        if (task.getDueDate() != null) {
+            dto.setIsOverdue(task.getDueDate().isBefore(LocalDateTime.now())
+                    && !TaskStatusType.isCompleted(task.getStatus().getName()));
+            dto.setDaysUntilDue((int) ChronoUnit.DAYS.between(LocalDateTime.now(), task.getDueDate()));
+        } else {
+            dto.setIsOverdue(false);
+        }
+
+        dto.setNotes(task.getNotes());
+
+        if (task.getAttachments() != null && !task.getAttachments().isEmpty()) {
+            List<AttachmentResponseDTO> attachmentDtos = task.getAttachments().stream()
+                    .map(this::convertToAttachmentResponseDto)
+                    .collect(Collectors.toList());
+            dto.setAttachments(attachmentDtos);
+        }
+
+        return dto;
+    }
+
+    public PageResponse<TaskSummaryDTO> getAllTasksInWorkspace(Long workspaceId, Long statusId,
+                                                              PriorityEnum priority, Pageable pageable) {
+        User currentUser = getCurrentUser();
+        
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
+
+        if (!canUserAccessWorkspace(workspace, currentUser)) {
+            throw new ForbiddenException(messageService.getMessage("error.task.workspace.no.access"));
+        }
+
+        Page<Task> taskPage;
+        if (statusId != null || priority != null) {
+            taskPage = taskRepository.findByWorkspaceWithFiltersPageable(workspace, statusId, priority, pageable);
+        } else {
+            taskPage = taskRepository.findByWorkspace(workspace, pageable);
+        }
+
+        List<TaskSummaryDTO> taskSummaries = taskPage.getContent().stream()
+                .map(this::convertToTaskSummaryDto)
+                .collect(Collectors.toList());
+
+        return PageResponse.<TaskSummaryDTO>builder()
+                .content(taskSummaries)
+                .page(taskPage.getNumber())
+                .size(taskPage.getSize())
+                .totalElements(taskPage.getTotalElements())
+                .totalPages(taskPage.getTotalPages())
+                .first(taskPage.isFirst())
+                .last(taskPage.isLast())
+                .empty(taskPage.isEmpty())
+                .build();
+    }
+
+    public List<TaskSummaryDTO> getAllTasksInWorkspaceList(Long workspaceId, Long statusId, PriorityEnum priority) {
+        User currentUser = getCurrentUser();
+        
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
+
+        if (!canUserAccessWorkspace(workspace, currentUser)) {
+            throw new ForbiddenException(messageService.getMessage("error.task.workspace.no.access"));
+        }
+
+        List<Task> tasks;
+        if (statusId != null || priority != null) {
+            tasks = taskRepository.findByWorkspaceWithFilters(workspace, statusId, priority);
+        } else {
+            tasks = taskRepository.findByWorkspace(workspace);
+        }
+
+        return tasks.stream()
+                .map(this::convertToTaskSummaryDto)
+                .collect(Collectors.toList());
+    }
+
+    private boolean canUserAccessWorkspace(Workspace workspace, User user) {
+        if (workspace.getOwner().equals(user)) {
+            return true;
+        }
+
+        return workspace.getMembers().stream()
+                .anyMatch(member -> member.getUser().equals(user));
+    }
+
+    public List<TaskResponseDTO> bulkUpdateTasks(BulkTaskOperationDTO bulkUpdateDTO) {
+        User currentUser = getCurrentUser();
+
+        List<Task> tasks = taskRepository.findAllById(bulkUpdateDTO.getTaskIds());
+
+        if (tasks.size() != bulkUpdateDTO.getTaskIds().size()) {
+            throw new IllegalArgumentException(messageService.getMessage("error.task.bulk.notfound"));
+        }
+
+        if (!tasks.isEmpty()) {
+            if (tasks.getFirst().getWorkspace() == null) {
+                throw new IllegalStateException("Task workspace cannot be null");
+            }
+            Long firstWorkspaceId = tasks.getFirst().getWorkspace().getId();
+            for (Task task : tasks) {
+                if (!task.canEdit(currentUser)) {
+                    throw new ForbiddenException(messageService.getMessage("error.task.bulk.edit.forbidden", task.getTitle()));
+                }
+                if (task.getWorkspace() == null || !task.getWorkspace().getId().equals(firstWorkspaceId)) {
+                    throw new InvalidFormatException(messageService.getMessage("error.task.bulk.different.workspace"));
+                }
+            }
+        }
+
+        User assignedUser = null;
+        if (bulkUpdateDTO.getAssignedToId() != null) {
+            assignedUser = userRepository.findById(bulkUpdateDTO.getAssignedToId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Assigned user not found"));
+        }
+
+        List<Category> categories = null;
+        if (bulkUpdateDTO.getCategoryIds() != null && !bulkUpdateDTO.getCategoryIds().isEmpty()) {
+            categories = categoryRepository.findAllById(bulkUpdateDTO.getCategoryIds());
+        }
+
+        TaskStatus newStatus = null;
+        if (bulkUpdateDTO.getStatusId() != null) {
+            newStatus = taskStatusRepository.findById(bulkUpdateDTO.getStatusId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Status not found with id: " + bulkUpdateDTO.getStatusId()));
+
+            if (!tasks.isEmpty() && !newStatus.getWorkspace().getId().equals(tasks.getFirst().getWorkspace().getId())) {
+                throw new ForbiddenException(messageService.getMessage("error.task.bulk.status.wrong.workspace"));
+            }
+        }
+
+        for (Task task : tasks) {
+            if (newStatus != null) {
+                task.setStatus(newStatus);
+                if (TaskStatusType.isCompleted(newStatus.getName())) {
+                    task.setCompletedAt(java.time.OffsetDateTime.now());
+                }
+            }
+            if (bulkUpdateDTO.getPriority() != null) {
+                task.setPriority(bulkUpdateDTO.getPriority());
+            }
+            if (assignedUser != null) {
+                task.setAssignedTo(assignedUser);
+            }
+            if (categories != null) {
+                task.setCategories(new ArrayList<>(categories));
+            }
+        }
+
+        List<Task> updatedTasks = taskRepository.saveAll(tasks);
+
+        for (Task task : updatedTasks) {
+            webSocketService.notifyWorkspaceTaskUpdate(
+                    task.getWorkspace().getId(),
+                    convertToTaskSummaryDto(task),
+                    "UPDATED",
+                    currentUser
+            );
+        }
+
+        return updatedTasks.stream()
+                .map(this::convertToTaskResponseDto)
+                .collect(Collectors.toList());
+    }
+    
+    public void bulkDeleteTasks(List<Long> taskIds) {
+        User currentUser = getCurrentUser();
+
+        List<Task> tasks = taskRepository.findAllById(taskIds);
+
+        for (Task task : tasks) {
+            if (!task.canEdit(currentUser)) {
+                throw new ForbiddenException(messageService.getMessage("error.task.bulk.delete.forbidden", task.getTitle()));
+            }
+        }
+
+        for (Task task : tasks) {
+            if (task.getWorkspace() != null) {
+                webSocketService.notifyWorkspaceTaskUpdate(
+                    task.getWorkspace().getId(),
+                    convertToTaskSummaryDto(task),
+                    "DELETED",
+                    currentUser
+                );
+            }
+        }
+
+        taskRepository.deleteAll(tasks);
+    }
+
+    public TaskResponseDTO cloneTask(Long taskId) {
+        User currentUser = getCurrentUser();
+
+        Task originalTask = taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
+
+        if (!originalTask.canEdit(currentUser)) {
+            throw new ForbiddenException(messageService.getMessage("error.task.clone.forbidden"));
+        }
+      TaskStatus initialStatus = originalTask.getWorkspace().getTaskStatuses().stream()
+                .min((s1, s2) -> Integer.compare(s1.getOrder(), s2.getOrder()))
+                .orElseThrow(() -> new InvalidFormatException("Cannot clone task: The workspace does not have any statuses configured."));
+
+        Task clonedTask = Task.builder()
+                .title("Copy of " + originalTask.getTitle())
+                .description(originalTask.getDescription())
+                .status(initialStatus)
+                .priority(originalTask.getPriority())
+                .assignedTo(currentUser)
+                .workspace(originalTask.getWorkspace())
+                .categories(new ArrayList<>(originalTask.getCategories()))
+                .estimatedHours(originalTask.getEstimatedHours())
+                .build();
+
+        clonedTask = taskRepository.save(clonedTask);
+        webSocketService.notifyWorkspaceTaskUpdate(
+                originalTask.getWorkspace().getId(),
+                convertToTaskSummaryDto(clonedTask),
+                "CREATED",
+                currentUser
+        );
+        return convertToTaskResponseDto(clonedTask);
+    }
+
+    // Advanced Search
+    public PageResponse<TaskSummaryDTO> advancedSearch(AdvancedSearchDTO searchDTO, Pageable pageable) {
+        User currentUser = getCurrentUser();
+        
+        StringBuilder queryBuilder = new StringBuilder("SELECT DISTINCT t FROM Task t ");
+        StringBuilder whereBuilder = new StringBuilder("WHERE 1=1 ");
+        List<Object> parameters = new ArrayList<>();
+        int paramIndex = 1;
+
+        queryBuilder.append("JOIN t.workspace w ");
+        queryBuilder.append("LEFT JOIN w.workspaceMembers wm ");
+        whereBuilder.append("AND (w.owner = ?").append(paramIndex).append(" OR wm.user = ?").append(paramIndex + 1).append(") ");
+        parameters.add(currentUser);
+        parameters.add(currentUser);
+        paramIndex += 2;
+
+        if (searchDTO.getSearchTerm() != null && !searchDTO.getSearchTerm().trim().isEmpty()) {
+            whereBuilder.append("AND (LOWER(t.title) LIKE LOWER(?").append(paramIndex).append(") OR LOWER(t.description) LIKE LOWER(?").append(paramIndex + 1).append(")) ");
+            String searchTerm = "%" + searchDTO.getSearchTerm().trim() + "%";
+            parameters.add(searchTerm);
+            parameters.add(searchTerm);
+            paramIndex += 2;
+        }
+
+        if (searchDTO.getWorkspaceIds() != null && !searchDTO.getWorkspaceIds().isEmpty()) {
+            whereBuilder.append("AND t.workspace.id IN (");
+            for (int i = 0; i < searchDTO.getWorkspaceIds().size(); i++) {
+                if (i > 0) whereBuilder.append(", ");
+                whereBuilder.append("?").append(paramIndex);
+                parameters.add(searchDTO.getWorkspaceIds().get(i));
+                paramIndex++;
+            }
+            whereBuilder.append(") ");
+        }
+
+        if (searchDTO.getStatusesId() != null && !searchDTO.getStatusesId().isEmpty()) {
+            whereBuilder.append("AND t.status IN (");
+            for (int i = 0; i < searchDTO.getStatusesId().size(); i++) {
+                if (i > 0) whereBuilder.append(", ");
+                whereBuilder.append("?").append(paramIndex);
+                parameters.add(searchDTO.getStatusesId().get(i));
+                paramIndex++;
+            }
+            whereBuilder.append(") ");
+        }
+
+        if (searchDTO.getPriorities() != null && !searchDTO.getPriorities().isEmpty()) {
+            whereBuilder.append("AND t.priority IN (");
+            for (int i = 0; i < searchDTO.getPriorities().size(); i++) {
+                if (i > 0) whereBuilder.append(", ");
+                whereBuilder.append("?").append(paramIndex);
+                parameters.add(searchDTO.getPriorities().get(i));
+                paramIndex++;
+            }
+            whereBuilder.append(") ");
+        }
+
+        if (searchDTO.getCategoryIds() != null && !searchDTO.getCategoryIds().isEmpty()) {
+            queryBuilder.append("LEFT JOIN t.categories c ");
+            whereBuilder.append("AND c.id IN (");
+            for (int i = 0; i < searchDTO.getCategoryIds().size(); i++) {
+                if (i > 0) whereBuilder.append(", ");
+                whereBuilder.append("?").append(paramIndex);
+                parameters.add(searchDTO.getCategoryIds().get(i));
+                paramIndex++;
+            }
+            whereBuilder.append(") ");
+        }
+
+        if (searchDTO.getDueDateFrom() != null) {
+            whereBuilder.append("AND t.dueDate >= ?").append(paramIndex).append(" ");
+            parameters.add(searchDTO.getDueDateFrom());
+            paramIndex++;
+        }
+
+        if (searchDTO.getDueDateTo() != null) {
+            whereBuilder.append("AND t.dueDate <= ?").append(paramIndex).append(" ");
+            parameters.add(searchDTO.getDueDateTo());
+            paramIndex++;
+        }
+
+        if (searchDTO.getCreatedDateFrom() != null) {
+            whereBuilder.append("AND t.createdAt >= ?").append(paramIndex).append(" ");
+            parameters.add(searchDTO.getCreatedDateFrom());
+            paramIndex++;
+        }
+
+        if (searchDTO.getCreatedDateTo() != null) {
+            whereBuilder.append("AND t.createdAt <= ?").append(paramIndex).append(" ");
+            parameters.add(searchDTO.getCreatedDateTo());
+            paramIndex++;
+        }
+
+        // Additional filters
+        if (searchDTO.getHasAttachments() != null && searchDTO.getHasAttachments()) {
+            queryBuilder.append("LEFT JOIN t.attachments att ");
+            whereBuilder.append("AND att.id IS NOT NULL ");
+        }
+
+        if (searchDTO.getHasSubtasks() != null && searchDTO.getHasSubtasks()) {
+            queryBuilder.append("LEFT JOIN t.subtasks st ");
+            whereBuilder.append("AND st.id IS NOT NULL ");
+        }
+
+        if (searchDTO.getIsOverdue() != null && searchDTO.getIsOverdue()) {
+            whereBuilder.append("AND t.dueDate < ?").append(paramIndex).append(" ");
+            whereBuilder.append("AND t.status != 'COMPLETED' ");
+            parameters.add(LocalDateTime.now());
+            paramIndex++;
+        }
+
+        String finalQuery = queryBuilder.toString() + whereBuilder.toString() + "ORDER BY t.createdAt DESC";
+
+        jakarta.persistence.Query query = entityManager.createQuery(finalQuery);
+
+        for (int i = 0; i < parameters.size(); i++) {
+            query.setParameter(i + 1, parameters.get(i));
+        }
+
+        query.setFirstResult((int) pageable.getOffset());
+        query.setMaxResults(pageable.getPageSize());
+
+        @SuppressWarnings("unchecked")
+        List<Task> tasks = query.getResultList();
+
+        String countQuery = queryBuilder.toString().replace("SELECT DISTINCT t", "SELECT COUNT(DISTINCT t)") + whereBuilder.toString();
+        jakarta.persistence.Query countQ = entityManager.createQuery(countQuery);
+        for (int i = 0; i < parameters.size(); i++) {
+            countQ.setParameter(i + 1, parameters.get(i));
+        }
+        Long totalElements = (Long) countQ.getSingleResult();
+
+        List<TaskSummaryDTO> taskSummaryDTOs = tasks.stream()
+                .map(this::convertToTaskSummaryDto)
+                .collect(Collectors.toList());
+
+        int totalPages = (int) Math.ceil((double) totalElements / pageable.getPageSize());
+        return new PageResponse<TaskSummaryDTO>(
+                taskSummaryDTOs,
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                totalElements,
+                totalPages,
+                pageable.getPageNumber() == 0,
+                pageable.getPageNumber() >= (totalPages - 1),
+                taskSummaryDTOs.isEmpty()
+        );
+    }
+
+    // Calendar View
+    public List<TaskSummaryDTO> getTasksForDateRange(String startDate, String endDate, Long workspaceId, Long statusId) {
+        User currentUser = getCurrentUser();
+        
+        LocalDateTime startDateTime = LocalDateTime.parse(startDate + "T00:00:00");
+        LocalDateTime endDateTime = LocalDateTime.parse(endDate + "T23:59:59");
+
+        StringBuilder queryBuilder = new StringBuilder("SELECT DISTINCT t FROM Task t ");
+        StringBuilder whereBuilder = new StringBuilder("WHERE 1=1 ");
+        List<Object> parameters = new ArrayList<>();
+        int paramIndex = 1;
+
+        queryBuilder.append("JOIN t.workspace w ");
+        queryBuilder.append("LEFT JOIN w.workspaceMembers wm ");
+        whereBuilder.append("AND (w.owner = ?").append(paramIndex).append(" OR wm.user = ?").append(paramIndex + 1).append(") ");
+        parameters.add(currentUser);
+        parameters.add(currentUser);
+        paramIndex += 2;
+
+        whereBuilder.append("AND ((t.dueDate BETWEEN ?").append(paramIndex).append(" AND ?").append(paramIndex + 1).append(") ");
+        whereBuilder.append("OR (t.createdAt BETWEEN ?").append(paramIndex + 2).append(" AND ?").append(paramIndex + 3).append(")) ");
+        parameters.add(startDateTime);
+        parameters.add(endDateTime);
+        parameters.add(startDateTime);
+        parameters.add(endDateTime);
+        paramIndex += 4;
+
+        if (workspaceId != null) {
+            whereBuilder.append("AND t.workspace.id = ?").append(paramIndex).append(" ");
+            parameters.add(workspaceId);
+            paramIndex++;
+        }
+
+        if (statusId != null) {
+            whereBuilder.append("AND t.status = ?").append(paramIndex).append(" ");
+            parameters.add(statusId);
+            paramIndex++;
+        }
+
+        String finalQuery = queryBuilder.toString() + whereBuilder.toString() + "ORDER BY t.dueDate ASC, t.createdAt DESC";
+
+        jakarta.persistence.Query query = entityManager.createQuery(finalQuery);
+        
+        for (int i = 0; i < parameters.size(); i++) {
+            query.setParameter(i + 1, parameters.get(i));
+        }
+
+        @SuppressWarnings("unchecked")
+        List<Task> tasks = query.getResultList();
+
+        return tasks.stream()
+                .map(this::convertToTaskSummaryDto)
+                .collect(Collectors.toList());
+    }
+    
+    // endregion
+}

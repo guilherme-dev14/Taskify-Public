@@ -1,0 +1,604 @@
+import { logger } from "../../utils/logger";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useI18nTranslation } from "../../context/LanguageContext";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  PlusIcon,
+  PencilIcon,
+  TrashIcon,
+  CalendarDaysIcon,
+  ClipboardDocumentListIcon,
+  EllipsisVerticalIcon,
+  MagnifyingGlassIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ArrowLeftCircleIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
+import { BuildingOfficeIcon, UserGroupIcon } from "@heroicons/react/24/solid";
+import {
+  workspaceService,
+  type IWorkspacesResponse,
+} from "../../services/Workspace/workspace.service";
+import type {
+  IWorkspace,
+  IWorkspaceMemberResponse,
+} from "../../types/workspace.types";
+import { WorkspaceModal } from "../Modals/WorkspaceModal";
+import { useToast } from "../../hooks/useToast";
+
+interface WorkspaceDetails extends IWorkspace {
+  id: number;
+}
+
+export const WorkspaceManagement: React.FC = () => {
+  const [workspacesResponse, setWorkspacesResponse] =
+    useState<IWorkspacesResponse | null>(null);
+  const [workspaceDetails, setWorkspaceDetails] = useState<
+    Record<number, WorkspaceDetails>
+  >({});
+  const [members, setMembers] = useState<
+    Record<number, IWorkspaceMemberResponse[]>
+  >({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedWorkspace, setSelectedWorkspace] =
+    useState<WorkspaceDetails | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"create" | "edit">("create");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(
+    null
+  );
+  const [showLeaveConfirm, setShowLeaveConfirm] = useState<number | null>(null);
+  const [activeDropdown, setActiveDropdown] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const { toast } = useToast();
+  const { t } = useI18nTranslation();
+  const workspaces = workspacesResponse?.content || [];
+
+  useEffect(() => {
+    loadWorkspaces();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage]);
+
+  const handleLeaveWorkspace = async (workspaceId: number) => {
+    try {
+      const workspace = workspaceDetails[workspaceId];
+      await workspaceService.leaveWorkspace(workspaceId);
+      toast.success(
+        "Você Saiu do Workspace",
+        `Você saiu do workspace com sucesso "${
+          workspace?.name || `ID: ${workspaceId}`
+        }".`
+      );
+      await loadWorkspaces();
+      setShowLeaveConfirm(null);
+    } catch (error: any) {
+      toast.error(
+        "Erro ao Sair",
+        error.response?.data ||
+          "Não foi possível sair do workspace. O proprietário não pode sair."
+      );
+    }
+  };
+
+  const loadWorkspaces = async () => {
+    try {
+      setIsLoading(true);
+      const response = await workspaceService.getWorkspacesFromUser(
+        currentPage,
+        6
+      );
+      setWorkspacesResponse(response);
+
+      const workspacesList = response.content;
+
+      const detailsPromises = workspacesList.map(async (workspace) => {
+        try {
+          const workspaceIdNum =
+            typeof workspace.id === "string"
+              ? parseInt(workspace.id, 10)
+              : workspace.id;
+          const details = await workspaceService.getWorkspaceSummary(
+            workspaceIdNum
+          );
+          return { ...details, id: workspaceIdNum };
+        } catch (error) {
+          logger.error(`Error loading workspace ${workspace.id}:`, error);
+          return null;
+        }
+      });
+
+      const workspaceDetailsArray = await Promise.all(detailsPromises);
+      const detailsMap: Record<number, WorkspaceDetails> = {};
+
+      workspaceDetailsArray.forEach((details) => {
+        if (details) {
+          const id =
+            typeof details.id === "string"
+              ? parseInt(details.id, 10)
+              : details.id;
+          detailsMap[id] = { ...details, id };
+        }
+      });
+
+      setWorkspaceDetails(detailsMap);
+
+      const membersPromises = workspacesList.map(async (workspace) => {
+        try {
+          const id =
+            typeof workspace.id === "string"
+              ? parseInt(workspace.id, 10)
+              : workspace.id;
+          const workspaceMembers = await workspaceService.getWorkspaceMembers(
+            id
+          );
+          return { workspaceId: id, members: workspaceMembers };
+        } catch (error) {
+          const id =
+            typeof workspace.id === "string"
+              ? parseInt(workspace.id, 10)
+              : workspace.id;
+          logger.error(`Error loading members for workspace ${id}:`, error);
+          return { workspaceId: id, members: [] };
+        }
+      });
+
+      const membersArray = await Promise.all(membersPromises);
+      const membersMap: Record<number, IWorkspaceMemberResponse[]> = {};
+
+      membersArray.forEach(({ workspaceId, members: workspaceMembers }) => {
+        membersMap[workspaceId] = workspaceMembers;
+      });
+
+      setMembers(membersMap);
+    } catch (error) {
+      logger.error("Error loading workspaces:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCreateWorkspace = () => {
+    setSelectedWorkspace(null);
+    setModalMode("create");
+    setIsModalOpen(true);
+  };
+
+  const handleEditWorkspace = (workspace: WorkspaceDetails) => {
+    setSelectedWorkspace(workspace);
+    setModalMode("edit");
+    setIsModalOpen(true);
+    setActiveDropdown(null);
+  };
+
+  const handleDeleteWorkspace = async (workspaceId: number) => {
+    try {
+      const workspace = workspaceDetails[workspaceId];
+
+      await workspaceService.deleteWorkspace(workspaceId);
+      toast.success(
+        t("workspace.management.toast.deleted"),
+        t("workspace.management.toast.deletedMessage", {
+          name: workspace?.name || `ID: ${workspaceId}`,
+        })
+      );
+
+      await loadWorkspaces();
+      setShowDeleteConfirm(null);
+    } catch (error: any) {
+      logger.error("Error deleting workspace:", error);
+
+      if (error.response?.status === 403) {
+        toast.error(
+          t("workspace.management.toast.noPermission"),
+          t("workspace.management.toast.noPermissionMessage")
+        );
+      } else if (error.response?.status === 404) {
+        toast.warning(
+          t("workspace.management.toast.notFound"),
+          t("workspace.management.toast.notFoundMessage")
+        );
+        setTimeout(() => loadWorkspaces(), 2000);
+      } else {
+        toast.error(
+          t("workspace.management.toast.error"),
+          t("workspace.management.toast.errorMessage")
+        );
+      }
+    }
+  };
+
+  const handleWorkspaceSubmit = async () => {
+    await loadWorkspaces();
+    setIsModalOpen(false);
+  };
+
+  const filteredWorkspaces = workspaces.filter((workspace) =>
+    workspace.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const totalPages = workspacesResponse?.totalPages ?? 0;
+
+  if (isLoading && currentPage === 0) {
+    // Show skeleton loader only on initial load
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-indigo-900/20 p-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+              className="w-16 h-16 border-4 border-blue-500/20 border-t-blue-500 rounded-full"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-indigo-900/20 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <motion.div
+          initial={{ y: -20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8"
+        >
+          <div>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent flex items-center gap-3">
+              <BuildingOfficeIcon className="w-10 h-10 text-blue-600 dark:text-blue-400" />
+              {t("workspace.management.title")}
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-2">
+              {t("workspace.management.subtitle")}
+            </p>
+          </div>
+
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleCreateWorkspace}
+            data-tutorial="create-workspace-btn"
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
+          >
+            <PlusIcon className="w-5 h-5" />
+            {t("workspace.management.newWorkspace")}
+          </motion.button>
+        </motion.div>
+
+        {/* Search */}
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="relative mb-8"
+        >
+          <div className="relative">
+            <MagnifyingGlassIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type="text"
+              placeholder={t("workspace.management.searchPlaceholder")}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-12 pr-4 py-4 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-gray-200/50 dark:border-gray-600/50 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
+            />
+          </div>
+        </motion.div>
+
+        {/* Workspaces Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatePresence>
+            {filteredWorkspaces.map((workspace, index) => {
+              const id =
+                typeof workspace.id === "string"
+                  ? parseInt(workspace.id, 10)
+                  : workspace.id;
+              const details = workspaceDetails[id];
+              const workspaceMembers = members[id] || [];
+
+              return (
+                <motion.div
+                  key={workspace.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="group relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl border border-gray-200/50 dark:border-gray-600/50 p-6 hover:shadow-xl transition-all duration-300"
+                  whileHover={{ y: -5, scale: 1.02 }}
+                >
+                  {/* Header */}
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 line-clamp-1">
+                        {workspace.name}
+                      </h3>
+                      {details?.description && (
+                        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                          {details.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Dropdown Menu */}
+                    <div className="relative">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveDropdown(activeDropdown === id ? null : id);
+                        }}
+                        className={`p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors opacity-60 group-hover:opacity-100 hover:opacity-100 ${
+                          activeDropdown === id
+                            ? "bg-gray-200 dark:bg-gray-700 opacity-100"
+                            : ""
+                        }`}
+                      >
+                        <EllipsisVerticalIcon className="w-5 h-5" />
+                      </button>
+
+                      <AnimatePresence>
+                        {activeDropdown === id && (
+                          <>
+                            {/* Backdrop for this specific dropdown */}
+                            <div
+                              className="fixed inset-0 z-40"
+                              onClick={() => setActiveDropdown(null)}
+                            />
+                            <motion.div
+                              initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                              animate={{ opacity: 1, scale: 1, y: 0 }}
+                              exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                              className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-600 py-2 z-50"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (details) {
+                                    handleEditWorkspace(details);
+                                  }
+                                }}
+                                className="flex items-center gap-3 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                              >
+                                <PencilIcon className="w-4 h-4" />
+                                {t(
+                                  "workspace.management.actions.editWorkspace"
+                                )}
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowLeaveConfirm(id);
+                                  setActiveDropdown(null);
+                                }}
+                                className="flex items-center gap-3 w-full px-4 py-2 text-left text-yellow-600 dark:text-yellow-400 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 transition-colors"
+                              >
+                                <ArrowLeftCircleIcon className="w-4 h-4" />
+                                Sair do Workspace
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowDeleteConfirm(id);
+                                  setActiveDropdown(null);
+                                }}
+                                className="flex items-center gap-3 w-full px-4 py-2 text-left text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                              >
+                                <TrashIcon className="w-4 h-4" />
+                                {t(
+                                  "workspace.management.actions.deleteWorkspace"
+                                )}
+                              </button>
+                            </motion.div>
+                          </>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+
+                  {/* Stats */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                        <UserGroupIcon className="w-4 h-4" />
+                        <span>{t("workspace.management.stats.members")}</span>
+                      </div>
+                      <span className="font-semibold text-gray-900 dark:text-white">
+                        {workspaceMembers.length}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                        <ClipboardDocumentListIcon className="w-4 h-4" />
+                        <span>{t("workspace.management.stats.tasks")}</span>
+                      </div>
+                      <span className="font-semibold text-gray-900 dark:text-white">
+                        {details?.taskCount || 0}
+                      </span>
+                    </div>
+
+                    {details?.createdAt && (
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                          <CalendarDaysIcon className="w-4 h-4" />
+                          <span>{t("workspace.management.stats.created")}</span>
+                        </div>
+                        <span className="text-sm font-medium text-gray-900 dark:text-white">
+                          {new Date(details.createdAt).toLocaleDateString(
+                            "pt-BR"
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <button
+              onClick={() => setCurrentPage((p) => p - 1)}
+              disabled={currentPage === 0}
+              className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-gray-200/50 dark:border-gray-600/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronLeftIcon className="w-4 h-4" />
+              {t("workspace.management.pagination.previous")}
+            </button>
+            <span className="font-medium text-gray-700 dark:text-gray-300">
+              {t("workspace.management.pagination.page", {
+                current: currentPage + 1,
+                total: totalPages,
+              })}
+            </span>
+            <button
+              onClick={() => setCurrentPage((p) => p + 1)}
+              disabled={currentPage >= totalPages - 1}
+              className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-gray-200/50 dark:border-gray-600/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {t("workspace.management.pagination.next")}
+              <ChevronRightIcon className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {filteredWorkspaces.length === 0 && !isLoading && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center py-20"
+          >
+            <BuildingOfficeIcon className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-gray-600 dark:text-gray-400 mb-2">
+              {t("workspace.management.empty.title")}
+            </h3>
+            <p className="text-gray-500 dark:text-gray-500 mb-6">
+              {searchTerm
+                ? t("workspace.management.empty.searchMessage")
+                : t("workspace.management.empty.createMessage")}
+            </p>
+            {!searchTerm && (
+              <button
+                onClick={handleCreateWorkspace}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
+              >
+                <PlusIcon className="w-5 h-5" />
+                {t("workspace.management.empty.createButton")}
+              </button>
+            )}
+          </motion.div>
+        )}
+      </div>
+
+      {/* Delete Confirmation Modal */}
+      <AnimatePresence>
+        {showDeleteConfirm !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4"
+            onClick={() => setShowDeleteConfirm(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="bg-white dark:bg-gray-900 rounded-2xl p-6 max-w-md w-full"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center">
+                <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <TrashIcon className="w-8 h-8 text-red-500" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  {t("workspace.deleteWorkspace")}
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400 mb-6">
+                  {t("workspace.management.deleteConfirmation.message")}
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setShowDeleteConfirm(null)}
+                    className="flex-1 px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors font-medium"
+                  >
+                    {t("workspace.management.deleteConfirmation.cancel")}
+                  </button>
+                  <button
+                    onClick={() =>
+                      showDeleteConfirm &&
+                      handleDeleteWorkspace(showDeleteConfirm)
+                    }
+                    className="flex-1 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium"
+                  >
+                    {t("workspace.management.deleteConfirmation.delete")}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {showLeaveConfirm !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4"
+            onClick={() => setShowLeaveConfirm(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="bg-white dark:bg-gray-900 rounded-2xl p-6 max-w-md w-full"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center">
+                <div className="w-16 h-16 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <ExclamationTriangleIcon className="w-8 h-8 text-yellow-500" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  Sair do Workspace
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400 mb-6">
+                  Você tem certeza que quer sair do workspace "
+                  {workspaceDetails[showLeaveConfirm]?.name}"? Você perderá o
+                  acesso a todas as suas tarefas e dados.
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setShowLeaveConfirm(null)}
+                    className="flex-1 px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors font-medium"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    onClick={() => handleLeaveWorkspace(showLeaveConfirm)}
+                    className="flex-1 px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors font-medium"
+                  >
+                    Sair
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* Workspace Modal */}
+      <WorkspaceModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        mode={modalMode}
+        workspace={selectedWorkspace}
+        onSubmit={handleWorkspaceSubmit}
+      />
+    </div>
+  );
+};

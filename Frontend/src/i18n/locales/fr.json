@@ -1,0 +1,928 @@
+{
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "create": "Créer",
+    "search": "Rechercher",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "close": "Fermer",
+    "filter": "Filtrer",
+    "update": "Mettre à jour",
+    "submit": "Soumettre",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "yes": "Oui",
+    "no": "Non",
+    "confirm": "Confirmer",
+    "noTasks": "Aucune tâche trouvée"
+  },
+  "tutorial": {
+    "title": "Bienvenue sur Taskify",
+    "restart": "Recommencer le tutoriel",
+    "skip": "Passer le tutoriel",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "finish": "Terminer",
+    "finishing": "Finalisation...",
+    "progress": "Étape {{current}} sur {{total}}",
+    "tips": "Conseils",
+    "steps": {
+      "welcome": {
+        "title": "Bienvenue sur Taskify !",
+        "description": "Nous sommes ravis de vous accueillir ! Ce tutoriel rapide vous aidera à découvrir les principales fonctionnalités et à tirer le meilleur parti de la plateforme. Commençons !",
+        "tips": [
+          "Vous pouvez ignorer ce tutoriel à tout moment en cliquant sur le X en haut à droite",
+          "Vous pouvez redémarrer le tutoriel à tout moment depuis votre profil",
+          "Utilisez les boutons de navigation pour vous déplacer entre les étapes"
+        ]
+      },
+      "dashboard": {
+        "title": "Tableau de bord - Votre centre de contrôle",
+        "description": "Le tableau de bord est votre point de départ. Vous y trouverez un aperçu de toutes vos tâches, des statistiques importantes et des actions rapides pour booster votre productivité.",
+        "tips": [
+          "Consultez vos statistiques de tâches en haut de la page",
+          "Utilisez les actions rapides pour créer des tâches et des espaces de travail",
+          "Le tableau de bord se met à jour en temps réel"
+        ]
+      },
+      "workspaces": {
+        "title": "Espaces de travail - Organisez vos projets",
+        "description": "Les espaces de travail vous aident à organiser différents projets ou domaines de votre vie. Chaque espace de travail peut avoir ses propres membres, tâches et paramètres personnalisés.",
+        "tips": [
+          "Créez des espaces de travail séparés pour le travail, les projets personnels et les équipes",
+          "Chaque espace de travail a son propre ensemble de membres et de permissions",
+          "Vous pouvez facilement basculer entre les espaces de travail"
+        ]
+      },
+      "kanban": {
+        "title": "Statuts des tâches",
+        "description": "Personnalisez votre flux de travail en créant des statuts personnalisés. Chaque espace de travail peut avoir ses propres statuts pour correspondre à votre processus.",
+        "tips": [
+          "Créez des statuts qui reflètent votre flux de travail",
+          "Utilisez la vue Kanban pour glisser-déposer des tâches entre les statuts",
+          "Les statuts sont spécifiques à chaque espace de travail"
+        ]
+      },
+      "mainDock": {
+        "title": "Dock principal - Navigation facile",
+        "description": "Le dock principal vous permet d'accéder rapidement aux principales sections de Taskify. Cliquez sur les icônes pour naviguer entre le tableau de bord, les tâches, le calendrier, le kanban, les espaces de travail, les analyses et votre profil.",
+        "tips": [
+          "Survolez les icônes pour voir leurs étiquettes",
+          "Cliquez sur une icône pour accéder à cette section",
+          "Le dock reste accessible où que vous soyez dans l'application"
+        ]
+      },
+      "calendar": {
+        "title": "Calendrier - Visualisez vos tâches par date",
+        "description": "Le calendrier vous permet de voir toutes vos tâches organisées par date. Filtrez par espace de travail, statut et priorité pour une vue personnalisée.",
+        "tips": [
+          "Cliquez sur une tâche dans le calendrier pour voir ses détails",
+          "Utilisez les filtres pour affiner les tâches affichées",
+          "Le calendrier se met à jour automatiquement lorsque vous ajoutez ou modifiez des tâches"
+        ]
+      },
+      "tasks": {
+        "title": "Tâches - Gérez votre travail",
+        "description": "La section des tâches vous permet de voir et de gérer toutes vos tâches en un seul endroit. Utilisez les filtres pour trouver rapidement ce dont vous avez besoin.",
+        "tips": [
+          "Utilisez la barre de recherche pour trouver des tâches spécifiques",
+          "Filtrez par espace de travail, statut et priorité",
+          "Cliquez sur une tâche pour voir ou modifier ses détails"
+        ]
+      },
+
+      "notifications": {
+        "title": "Notifications",
+        "description": "Restez informé avec des notifications en temps réel. Vous serez notifié des changements de tâches, des invitations d'équipe et des mises à jour importantes.",
+        "tips": [
+          "Vérifiez l'icône de cloche pour les nouvelles notifications",
+          "Vous pouvez personnaliser les notifications dans les paramètres",
+          "Les notifications vous aident à rester synchronisé avec votre équipe"
+        ]
+      },
+      "profile": {
+        "title": "Votre profil",
+        "description": "Personnalisez votre profil, changez votre mot de passe",
+        "tips": [
+          "Gardez vos informations de profil à jour",
+          "Accédez aux paramètres de sécurité pour changer votre mot de passe"
+        ]
+      },
+      "settings": {
+        "title": "Paramètres - Personnalisez votre expérience",
+        "description": "Dans les paramètres, vous pouvez ajuster vos préférences de compte, choisir entre le thème clair ou sombre, et sélectionner votre langue préférée.",
+        "tips": [
+          "Choisissez le thème qui vous convient le mieux",
+          "Sélectionnez votre langue préférée pour l'interface",
+          "Mettez à jour vos informations de compte en toute sécurité"
+        ]
+      },
+      "ready": {
+        "title": "Vous êtes prêt !",
+        "description": "Félicitations ! Vous avez terminé le tutoriel et êtes prêt à booster votre productivité avec Taskify. Si vous avez besoin de revoir une fonctionnalité, vous pouvez redémarrer ce tutoriel depuis votre profil.",
+        "tips": [
+          "Commencez par créer votre premier espace de travail",
+          "Explorez différentes vues pour trouver votre préférée",
+          "Invitez votre équipe à collaborer",
+          "N'oubliez pas de personnaliser vos statuts"
+        ]
+      }
+    }
+  },
+  "nav": {
+    "home": "Accueil",
+    "tasks": "Tâches",
+    "calendar": "Calendrier",
+    "kanban": "Kanban",
+    "workspaces": "Espaces de travail",
+    "analytics": "Analyses",
+    "profile": "Profil",
+    "settings": "Paramètres",
+    "logout": "Se déconnecter"
+  },
+  "auth": {
+    "resetPassword": "Réinitialiser le mot de passe",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "login": {
+      "title": "Bienvenue sur Taskify !",
+      "subtitle": "Nous sommes heureux de vous revoir ! Connectons-nous.",
+      "signIn": "Se connecter",
+      "signUp": "S'inscrire",
+      "enterCredentials": "Entrez vos identifiants pour continuer",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "Entrez votre e-mail",
+      "usernameOrEmailLabel": "Nom d'utilisateur ou E-mail",
+      "usernameOrEmailPlaceholder": "Entrez votre nom d'utilisateur ou e-mail",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Entrez votre mot de passe",
+      "rememberMe": "Se souvenir de moi",
+      "forgotPassword": "Mot de passe oublié ?",
+      "validatingCredentials": "Validation des identifiants...",
+      "welcomeBack": "Bienvenue !",
+      "successMessage": "Vous vous êtes connecté avec succès !",
+      "loginDetails": "Détails de la connexion :",
+      "loginTime": "Heure de connexion :",
+      "status": "Statut :",
+      "authenticated": "Authentifié",
+      "goToDashboard": "Aller au tableau de bord",
+      "dontHaveAccount": "Vous n'avez pas de compte ? Inscrivez-vous",
+      "invalidCredentials": "E-mail ou mot de passe invalide. Veuillez réessayer.",
+      "loginFailed": "Échec de la connexion"
+    },
+    "register": {
+      "title": "Bienvenue sur Taskify !",
+      "subtitle": "Commençons par quelques étapes pour créer votre compte !",
+      "personalInformation": "Informations personnelles",
+      "tellAboutYourself": "Parlez-nous un peu de vous",
+      "firstNameLabel": "Prénom",
+      "firstNamePlaceholder": "Entrez votre prénom",
+      "lastNameLabel": "Nom de famille",
+      "lastNamePlaceholder": "Entrez votre nom de famille (optionnel)",
+      "accountDetails": "Détails du compte",
+      "setupCredentials": "Configurez vos identifiants de connexion",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "Entrez votre e-mail",
+      "usernameLabel": "Nom d'utilisateur",
+      "usernamePlaceholder": "Choisissez un nom d'utilisateur",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Créez un mot de passe fort",
+      "creatingAccount": "Création du compte...",
+      "congratulations": "Félicitations !",
+      "accountCreated": "Votre compte a été créé avec succès !",
+      "accountSummary": "Résumé du compte :",
+      "name": "Nom :",
+      "username": "Nom d'utilisateur :",
+      "accountCreatedStatus": "Compte créé",
+      "goToLogin": "Aller à la connexion",
+      "alreadyHaveAccount": "Vous avez déjà un compte ?",
+      "registrationFailed": "L'inscription a échoué. Veuillez réessayer."
+    },
+    "validation": {
+      "usernameRequired": "Le nom d'utilisateur est requis",
+      "passwordRequired": "Le mot de passe est requis",
+      "emailRequired": "L'e-mail est requis",
+      "emailInvalid": "E-mail invalide",
+      "usernameMinLength": "Le nom d'utilisateur doit comporter au moins trois caractères",
+      "usernameMaxLength": "Le nom d'utilisateur doit comporter au maximum 30 caractères",
+      "passwordMinLength": "Le mot de passe doit comporter au moins 6 caractères",
+      "firstNameRequired": "Le prénom est requis"
+    },
+    "stepper": {
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "forgotPassword": {
+      "title": "Mot de passe oublié ?",
+      "subtitle": "Entrez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+      "emailLabel": "Adresse e-mail",
+      "emailPlaceholder": "Entrez votre e-mail",
+      "sendButton": "Envoyer le lien de réinitialisation",
+      "sending": "Envoi en cours...",
+      "backToLogin": "Vous vous souvenez de votre mot de passe ? Connectez-vous",
+      "backButton": "Retour à la connexion",
+      "successTitle": "Vérifiez votre e-mail",
+      "successMessage": "Nous avons envoyé un lien de réinitialisation de mot de passe à",
+      "didntReceive": "Vous n'avez pas reçu l'e-mail ? Vérifiez votre dossier spam.",
+      "resendEmail": "Renvoyer l'e-mail",
+      "sendAnother": "Envoyer un autre e-mail",
+      "linkSentTitle": "Lien de réinitialisation envoyé !",
+      "linkSentMessage": "Nous avons envoyé un lien de réinitialisation de mot de passe à :",
+      "checkInbox": "Veuillez vérifier votre e-mail et cliquer sur le lien pour réinitialiser votre mot de passe. N'oubliez pas de vérifier votre dossier spam si vous ne voyez pas l'e-mail dans votre boîte de réception.",
+      "errors": {
+        "invalidEmail": "E-mail invalide",
+        "emailRequired": "L'e-mail est requis",
+        "sendFailed": "Échec de l'envoi de l'e-mail de réinitialisation. Veuillez réessayer.",
+        "genericError": "Une erreur s'est produite. Veuillez réessayer."
+      }
+    },
+    "resetPassword": {
+      "title": "Réinitialiser le mot de passe",
+      "subtitle": "Entrez votre nouveau mot de passe ci-dessous",
+      "newPasswordLabel": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "Entrez votre nouveau mot de passe",
+      "confirmPasswordLabel": "Confirmer le nouveau mot de passe",
+      "confirmPasswordPlaceholder": "Confirmez votre nouveau mot de passe",
+      "resetButton": "Réinitialiser le mot de passe",
+      "resetting": "Réinitialisation en cours...",
+      "backToLogin": "← Retour à la connexion",
+      "successTitle": "Réinitialisation du mot de passe réussie !",
+      "successMessage": "Votre mot de passe a été réinitialisé avec succès. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
+      "redirecting": "Redirection vers la page de connexion dans 3 secondes...",
+      "goToLogin": "Aller à la connexion maintenant",
+      "errors": {
+        "invalidToken": "Jeton de réinitialisation invalide ou manquant.",
+        "tokenExpired": "Échec de la réinitialisation du mot de passe. Le lien a peut-être expiré.",
+        "passwordTooShort": "Le mot de passe doit comporter au moins 6 caractères",
+        "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+        "passwordsDoNotMatch8": "Le mot de passe doit comporter au moins 8 caractères",
+        "confirmRequired": "Veuillez confirmer votre mot de passe",
+        "genericError": "Échec de la réinitialisation du mot de passe. Veuillez réessayer."
+      }
+    }
+  },
+  "dashboard": {
+    "welcome": "Bienvenue sur",
+    "appName": "Taskify",
+    "title": "Tableau de bord",
+    "subtitle": "Bienvenue ! Voici ce qui se passe avec vos tâches.",
+    "stats": {
+      "totalTasks": "Total des tâches",
+      "toDoToday": "À faire aujourd'hui",
+      "inProgress": "En cours",
+      "overdue": "En retard"
+    },
+    "quickActions": "Actions rapides",
+    "actions": {
+      "createTask": {
+        "title": "Créer une nouvelle tâche",
+        "description": "Ajoutez une nouvelle tâche à votre flux de travail"
+      },
+      "newWorkspace": {
+        "title": "Nouvel espace de travail",
+        "description": "Créez un espace de travail pour la collaboration en équipe"
+      },
+      "joinWorkspace": {
+        "title": "Rejoindre un espace de travail",
+        "description": "Rejoignez un espace de travail existant avec un code d'invitation"
+      },
+      "viewCalendar": {
+        "title": "Voir le calendrier",
+        "description": "Vérifiez vos échéances à venir"
+      }
+    },
+    "typingText": {
+      "organize": "Organisez vos tâches efficacement",
+      "collaborate": "Collaborez avec votre équipe",
+      "track": "Suivez votre progression",
+      "achieve": "Atteignez vos objectifs"
+    }
+  },
+  "kanban": {
+    "title": "Tableau Kanban dynamique",
+    "subtitle": "Personnalisez votre flux de travail avec des colonnes de statut dynamiques",
+    "searchPlaceholder": "Rechercher des tâches...",
+    "selectWorkspace": "Sélectionner un espace de travail",
+    "loadingTasks": "Chargement des tâches...",
+    "addTask": "Ajouter une tâche",
+    "addNewStatus": "Nouveau statut",
+    "statusNamePlaceholder": "Nom du statut...",
+    "colorLabel": "Couleur :",
+    "untitled": "Sans titre",
+    "cannotDeleteStatus": "Impossible de supprimer un statut avec des tâches ou dans la vue 'Tous les espaces de travail'",
+    "confirmDeleteStatus": "Êtes-vous sûr de vouloir supprimer ce statut ? Cette action ne peut pas être annulée.",
+    "deleteStatusTitle": "Supprimer le statut"
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "subtitle": "Visualisez et gérez vos tâches par date",
+    "filters": "Filtres",
+    "newTask": "Nouvelle tâche",
+    "weekdays": {
+      "sunday": "Dimanche",
+      "monday": "Lundi",
+      "tuesday": "Mardi",
+      "wednesday": "Mercredi",
+      "thursday": "Jeudi",
+      "friday": "Vendredi",
+      "saturday": "Samedi"
+    },
+    "workspace": "Espace de travail",
+    "allWorkspaces": "Tous les espaces de travail",
+    "status": "Statut",
+    "allStatus": "Tous les statuts",
+    "priority": "Priorité",
+    "allPriorities": "Toutes les priorités",
+    "priorities": {
+      "urgent": "Urgent",
+      "high": "Haute",
+      "medium": "Moyenne",
+      "low": "Basse"
+    },
+    "taskCount": {
+      "one": "tâche",
+      "other": "tâches"
+    },
+    "moreTasks": "+ de plus",
+    "noTasksForDate": "Aucune tâche pour cette date",
+    "addTask": "Ajouter une tâche",
+    "deleteTask": "Supprimer la tâche",
+    "deleteConfirmation": "Êtes-vous sûr de vouloir supprimer cette tâche ? Cette action ne peut pas être annulée.",
+    "editTask": "Modifier la tâche"
+  },
+  "tasks": {
+    "title": "Titre",
+    "description": "Description",
+    "status": "Statut",
+    "priority": "Priorité",
+    "dueDate": "Date d'échéance",
+    "assignedTo": "Assigné à",
+    "workspace": "Espace de travail",
+    "newTask": "Nouvelle tâche",
+    "editTask": "Modifier la tâche",
+    "deleteTask": "Supprimer la tâche",
+    "allTasks": "Toutes les tâches",
+    "myTasks": "Mes tâches",
+    "delete": "Supprimer",
+    "deleteConfirmation": "Êtes-vous sûr de vouloir supprimer  ? Cette action ne peut pas être annulée.",
+    "cancel": "Annuler",
+    "priorities": {
+      "LOW": "Basse",
+      "MEDIUM": "Moyenne",
+      "HIGH": "Haute",
+      "URGENT": "Urgente"
+    }
+  },
+  "modals": {
+    "newTask": {
+      "title": "Créer une nouvelle tâche",
+      "subtitle": "Ajoutez une nouvelle tâche à votre flux de travail",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "Entrez le titre de la tâche...",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Ajoutez une description...",
+      "workspaceLabel": "Espace de travail",
+      "workspacePlaceholder": "Sélectionner l'espace de travail",
+      "statusLabel": "Statut",
+      "statusPlaceholder": "Sélectionner le statut",
+      "priorityLabel": "Priorité",
+      "dueDateLabel": "Date d'échéance",
+      "estimatedHoursLabel": "Heures estimées",
+      "estimatedHoursPlaceholder": "ex : 4.5",
+      "actualHoursLabel": "Heures réelles",
+      "actualHoursPlaceholder": "ex : 5",
+      "categoriesLabel": "Catégories",
+      "newCategory": "+ Nouvelle catégorie",
+      "newCategoryPlaceholder": "Nom de la nouvelle catégorie...",
+      "addCategory": "Ajouter",
+      "attachmentsLabel": "Pièces jointes",
+      "uploadFiles": "Cliquez pour télécharger des fichiers",
+      "maxFileSize": "Maximum 10 Mo chacun",
+      "loadingCategories": "Chargement des catégories...",
+      "createButton": "Créer la tâche",
+      "creating": "Création...",
+      "cancelButton": "Annuler",
+      "errors": {
+        "titleRequired": "Le titre est requis",
+        "workspaceRequired": "L'espace de travail est requis",
+        "statusRequired": "Le statut est requis"
+      }
+    },
+    "taskDetails": {
+      "title": "Détails de la tâche",
+      "saved": "Enregistré ",
+      "saving": "Enregistrement...",
+      "tabs": {
+        "details": "Détails",
+        "notes": "Notes",
+        "timeTracking": "Suivi du temps"
+      },
+      "fields": {
+        "title": "Titre",
+        "titlePlaceholder": "Entrez le titre de la tâche...",
+        "description": "Description",
+        "descriptionPlaceholder": "Décrivez la tâche...",
+        "noDescription": "Aucune description fournie",
+        "status": "Statut",
+        "priority": "Priorité",
+        "dueDate": "Date d'échéance",
+        "noDueDate": "Aucune date d'échéance définie",
+        "workspace": "Espace de travail",
+        "noWorkspace": "Aucun espace de travail attribué",
+        "estimatedHours": "Heures estimées",
+        "estimatedHoursPlaceholder": "Heures",
+        "noEstimation": "h estimées",
+        "actualHours": "Heures réelles",
+        "actualHoursPlaceholder": "Heures",
+        "noTimeLogged": "h réelles",
+        "assignedTo": "Assigné à",
+        "unassigned": "Non assigné",
+        "selectWorkspace": "Sélectionner l'espace de travail",
+        "noEstimationAlt": "Aucune estimation",
+        "noTimeLoggedAlt": "Aucun temps enregistré",
+        "attachmentsLabel": "Pièces jointes",
+        "download": "Télécharger",
+        "deleteAttachment": "Supprimer",
+        "attachments": "Pièces jointes",
+        "uploadingFiles": "Téléchargement des fichiers...",
+        "dropFilesHere": "Déposez les fichiers ici ou",
+        "browse": "parcourir",
+        "maxFileSize": "Taille maximale du fichier : 10 Mo"
+      },
+      "statuses": {
+        "new": "Nouveau",
+        "inProgress": "En cours",
+        "completed": "Terminé",
+        "cancelled": "Annulé"
+      },
+      "priorities": {
+        "low": "Basse",
+        "medium": "Moyenne",
+        "high": "Haute",
+        "urgent": "Urgent"
+      },
+      "notes": {
+        "title": "Notes",
+        "placeholder": "Commencez à écrire vos notes ici...\nDocumentez vos pensées, recherches et progrès",
+        "characterCount": "count caractères",
+        "emptyTitle": "Votre carnet numérique vous attend",
+        "emptyMessage": "Cliquez ci-dessus pour commencer à documenter vos pensées, recherches, mises à jour de progression ou tout ce qui concerne cette tâche."
+      },
+      "footer": {
+        "autoSaveEnabled": "Sauvegarde automatique activée",
+        "unsavedChanges": "Modifications non enregistrées"
+      }
+    },
+    "newWorkspace": {
+      "title": "Créer un nouvel espace de travail",
+      "subtitle": "Ajoutez un nouvel espace de travail à votre organisation",
+      "nameLabel": "Nom de l'espace de travail",
+      "namePlaceholder": "Entrez le nom de l'espace de travail...",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Décrivez votre tâche...",
+      "cancelButton": "Annuler",
+      "createButton": "Créer l'espace de travail"
+    },
+    "joinWorkspace": {
+      "title": "Rejoindre un espace de travail",
+      "subtitle": "Entrez un code d'invitation pour rejoindre un espace de travail",
+      "inviteCodeLabel": "Code d'invitation",
+      "inviteCodePlaceholder": "Entrez le code d'invitation à 8 caractères...",
+      "inviteCodeHint": "Les codes d'invitation comportent 8 caractères et ne sont pas sensibles à la casse",
+      "howToGetCode": "Comment obtenir un code d'invitation :",
+      "steps": {
+        "step1": "Demandez au propriétaire ou à l'administrateur de l'espace de travail de partager le code d'invitation",
+        "step2": "Ils peuvent le trouver dans les paramètres de partage de leur espace de travail",
+        "step3": "Les codes sont uniques à chaque espace de travail et peuvent être régénérés"
+      },
+      "cancelButton": "Annuler",
+      "joinButton": "Rejoindre l'espace de travail",
+      "joining": "Rejoindre..."
+    },
+    "shareWorkspace": {
+      "title": "Partager l'espace de travail",
+      "subtitle": "Invitez des personnes à collaborer sur ",
+      "tabs": {
+        "invitePeople": "Inviter des personnes",
+        "invite": "Inviter des personnes",
+        "inviteMobile": "Inviter",
+        "members": "Membres"
+      },
+      "inviteCode": {
+        "title": "Partager le code d'invitation",
+        "description": "Toute personne possédant ce code peut rejoindre votre espace de travail en tant que membre.",
+        "loading": "Chargement...",
+        "copy": "Copier",
+        "copied": "Copié !",
+        "regenerate": "Régénérer"
+      },
+      "inviteByEmail": {
+        "title": "Inviter par e-mail",
+        "description": "Envoyez des invitations directes à des utilisateurs spécifiques.",
+        "emailPlaceholder": "Entrez l'adresse e-mail...",
+        "roleLabel": "Rôle",
+        "roles": {
+          "member": "Membre",
+          "admin": "Administrateur"
+        },
+        "sendButton": "Envoyer l'invitation",
+        "sending": "Envoi..."
+      },
+      "members": {
+        "noMembers": "Aucun membre trouvé",
+        "owner": "Propriétaire",
+        "member": "Membre",
+        "admin": "Administrateur",
+        "joined": "Rejoint le ",
+        "removeMemberConfirm": "Êtes-vous sûr de vouloir supprimer ce membre ?",
+        "removeMember": "Supprimer le membre"
+      }
+    }
+  },
+  "workspace": {
+    "name": "Nom",
+    "description": "Description",
+    "members": "Membres",
+    "owner": "Propriétaire",
+    "createdAt": "Créé le",
+    "newWorkspace": "Nouvel espace de travail",
+    "editWorkspace": "Modifier l'espace de travail",
+    "deleteWorkspace": "Supprimer l'espace de travail",
+    "inviteMember": "Inviter un membre",
+    "management": {
+      "title": "Gestion des espaces de travail",
+      "subtitle": "Gérez vos espaces de travail, membres et paramètres",
+      "newWorkspace": "Nouvel espace de travail",
+      "searchPlaceholder": "Rechercher des espaces de travail...",
+      "stats": {
+        "members": "Membres",
+        "tasks": "Tâches",
+        "created": "Créé"
+      },
+      "actions": {
+        "editWorkspace": "Modifier l'espace de travail",
+        "deleteWorkspace": "Supprimer l'espace de travail"
+      },
+      "deleteConfirmation": {
+        "title": "Supprimer l'espace de travail",
+        "message": "Êtes-vous sûr de vouloir supprimer cet espace de travail ? Cette action ne peut pas être annulée et supprimera définitivement toutes les tâches et données.",
+        "cancel": "Annuler",
+        "delete": "Supprimer"
+      },
+      "pagination": {
+        "previous": "Précédent",
+        "next": "Suivant",
+        "page": "Page  sur "
+      },
+      "empty": {
+        "title": "Aucun espace de travail trouvé",
+        "searchMessage": "Essayez d'ajuster vos termes de recherche",
+        "createMessage": "Créez votre premier espace de travail pour commencer",
+        "createButton": "Créer un espace de travail"
+      },
+      "toast": {
+        "deleted": "Espace de travail supprimé",
+        "deletedMessage": "L'espace de travail  a été supprimé avec succès.",
+        "noPermission": "Aucune autorisation",
+        "noPermissionMessage": "Vous n'êtes pas autorisé à supprimer cet espace de travail.",
+        "notFound": "Espace de travail introuvable",
+        "notFoundMessage": "L'espace de travail a peut-être déjà été supprimé.",
+        "error": "Erreur inattendue",
+        "errorMessage": "Échec de la suppression de ."
+      }
+    }
+  },
+  "profile": {
+    "title": "Paramètres du profil",
+    "subtitle": "Gérez les paramètres et les préférences de votre compte",
+    "tabs": {
+      "general": "Général",
+      "security": "Sécurité"
+    },
+    "general": {
+      "firstName": "Prénom",
+      "lastName": "Nom de famille",
+      "email": "E-mail",
+      "username": "Nom d'utilisateur",
+      "location": "Localisation",
+      "website": "Site web",
+      "bio": "Biographie",
+      "bioPlaceholder": "Parlez-nous de vous...",
+      "editProfile": "Modifier le profil",
+      "saveChanges": "Enregistrer les modifications",
+      "cancel": "Annuler",
+      "successMessage": "Profil mis à jour avec succès !",
+      "errorMessage": "Échec de la mise à jour du profil. Veuillez réessayer."
+    },
+    "security": {
+      "changePassword": "Changer le mot de passe",
+      "currentPassword": "Mot de passe actuel",
+      "currentPasswordPlaceholder": "Entrez le mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "Entrez le nouveau mot de passe (min 6 caractères)",
+      "confirmPassword": "Confirmer le nouveau mot de passe",
+      "confirmPasswordPlaceholder": "Confirmez le nouveau mot de passe",
+      "updatePassword": "Mettre à jour le mot de passe",
+      "updating": "Mise à jour...",
+      "errors": {
+        "fillAll": "Veuillez remplir tous les champs de mot de passe",
+        "noMatch": "Les nouveaux mots de passe ne correspondent pas",
+        "minLength": "Le nouveau mot de passe doit comporter au moins 6 caractères",
+        "generic": "Échec du changement de mot de passe"
+      },
+      "success": "Mot de passe modifié avec succès !"
+    }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Personnalisez votre expérience Taskify",
+    "general": "Général",
+    "appearance": "Apparence",
+    "language": "Langue",
+    "languageDescription": "Choisissez votre langue préférée",
+    "theme": "Thème",
+    "themeDescription": "Choisissez votre thème préféré",
+    "notifications": "Notifications",
+    "dataAccount": "Données et Compte",
+    "selectLanguage": "Sélectionner la langue",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "emailNotifications": "Notifications par e-mail",
+    "emailNotificationsDescription": "Recevoir des notifications par e-mail",
+    "pushNotifications": "Notifications Push",
+    "pushNotificationsDescription": "Recevoir des notifications push du navigateur",
+    "taskReminders": "Rappels de tâches",
+    "taskRemindersDescription": "Recevoir des rappels sur les échéances à venir",
+    "teamUpdates": "Mises à jour de l'équipe",
+    "teamUpdatesDescription": "Notifications sur l'activité de l'équipe",
+    "weeklyReports": "Rapports hebdomadaires",
+    "weeklyReportsDescription": "Recevoir des résumés hebdomadaires de productivité",
+    "generalSettings": "Paramètres généraux",
+    "appearanceSettings": "Paramètres d'apparence",
+    "notificationSettings": "Paramètres de notification",
+    "dangerZone": "Zone de danger",
+    "deleteAccount": "Supprimer le compte",
+    "deleteAccountDescription": "Supprimez définitivement votre compte et toutes les données associées. Cette action ne peut pas être annulée.",
+    "deleteAccountButton": "Supprimer le compte",
+    "deleteConfirmation": "Tapez \"DELETE\" pour confirmer :",
+    "confirmDelete": "Confirmer la suppression",
+    "quickActions": "Actions rapides",
+    "signOut": "Se déconnecter",
+    "changesSaved": "Les modifications sont enregistrées automatiquement",
+    "saved": "Enregistré"
+  },
+  "dashboardComponents": {
+    "activityFeed": {
+      "title": "Fil d'Activités",
+      "liveUpdates": "Mises à Jour en Direct",
+      "clearButton": "Effacer",
+      "clearing": "Effacement...",
+      "noActivity": "Aucune activité récente",
+      "refreshActivities": "Actualiser les activités",
+      "failedToLoad": "Échec du chargement des activités",
+      "tryAgain": "Réessayer"
+    },
+    "overdueTasksAlert": {
+      "overdueTask": "Tâche en Retard",
+      "overdueTasks": "Tâches en Retard",
+      "criticalOne": "tâche de priorité critique",
+      "criticalMany": "tâches de priorité critique",
+      "needAttention": "nécessitent une attention immédiate",
+      "pastDue": "Ces tâches sont en retard et nécessitent une attention",
+      "due": "Échéance",
+      "day": "jour",
+      "days": "jours",
+      "overdue": "en retard",
+      "viewAll": "Voir toutes",
+      "overdueTasks2": "tâches en retard",
+      "reviewButton": "Examiner les Tâches en Retard",
+      "rescheduleAll": "Reprogrammer Toutes"
+    }
+  },
+  "errors": {
+    "genericError": "Une erreur s'est produite",
+    "networkError": "Erreur réseau. Veuillez vérifier votre connexion.",
+    "unauthorized": "Accès non autorisé",
+    "notFound": "Ressource introuvable",
+    "serverError": "Erreur du serveur. Veuillez réessayer plus tard."
+  },
+  "components": {
+    "activityFeed": {
+      "clearActivities": "Effacer les activités",
+      "clearing": "Effacement...",
+      "clear": "Effacer"
+    },
+    "taskHeader": {
+      "title": "Tâches",
+      "subtitle": "Gérer et organiser vos tâches efficacement"
+    },
+    "notificationCenter": {
+      "notifications": "Notifications",
+      "markAllRead": "Tout marquer comme lu",
+      "markAsRead": "Marquer comme lu",
+      "deleteNotification": "Supprimer la notification",
+      "noNotifications": "Aucune notification pour le moment",
+      "viewAll": "Voir toutes les notifications",
+      "justNow": "À l'instant",
+      "minutesAgo": "il y a {{count}} minutes",
+      "hoursAgo": "il y a {{count}} heures",
+      "daysAgo": "il y a {{count}} jours"
+    },
+    "taskFilters": {
+      "workspace": "Espace de travail",
+      "selectWorkspace": "Sélectionner un espace de travail",
+      "searchTasks": "Rechercher des tâches...",
+      "addTask": "Ajouter une tâche"
+    },
+    "statusManagement": {
+      "title": "Gérer les statuts de tâches",
+      "loading": "Chargement des statuts...",
+      "newStatusPlaceholder": "Nom du nouveau statut",
+      "createError": "Erreur lors de la création du statut",
+      "createSuccess": "Nouveau statut créé !",
+      "updateError": "Échec de la mise à jour du statut",
+      "updateSuccess": "Statut mis à jour !",
+      "deleteConfirm": "Êtes-vous sûr ? La suppression d'un statut ne peut pas être annulée.",
+      "deleteError": "Échec de la suppression du statut. Il est peut-être en cours d'utilisation.",
+      "deleteSuccess": "Statut supprimé.",
+      "validationError": "Le nom du statut ne peut pas être vide.",
+      "couldNotLoad": "Impossible de charger les statuts.",
+      "validation": "Validation"
+    },
+    "fileUpload": {
+      "dropFilesHere": "Déposez les fichiers ici",
+      "uploadFiles": "Télécharger des fichiers",
+      "dragAndDrop": "Glissez-déposez des fichiers ici, ou cliquez pour sélectionner des fichiers",
+      "maxFilesAndSize": "Maximum {{maxFiles}} fichiers, {{maxSize}} Mo chacun",
+      "tooManyFiles": "Trop de fichiers",
+      "maxFilesAllowed": "Maximum de {{maxFiles}} fichiers autorisés",
+      "invalidFile": "Fichier invalide",
+      "fileSizeExceeds": "La taille du fichier dépasse la limite de {{maxSize}} Mo",
+      "fileTypeNotAccepted": "Type de fichier non accepté. Types acceptés : ",
+      "uploadSuccess": "Fichier téléchargé avec succès",
+      "uploadFailed": "Échec du téléchargement"
+    },
+    "attachmentList": {
+      "failedToLoad": "Échec du chargement des pièces jointes",
+      "noAttachments": "Aucune pièce jointe pour le moment",
+      "attachments": "Pièces jointes",
+      "uploadFile": "Télécharger un fichier",
+      "preview": "Aperçu",
+      "download": "Télécharger",
+      "delete": "Supprimer",
+      "loadMore": "Charger plus de pièces jointes",
+      "uploadAttachment": "Télécharger une pièce jointe",
+      "deleteTitle": "Supprimer la pièce jointe",
+      "deleteMessage": "Êtes-vous sûr de vouloir supprimer cette pièce jointe ? Cette action ne peut pas être annulée.",
+      "deleteConfirm": "Supprimer",
+      "cancel": "Annuler"
+    },
+    "bulkOperations": {
+      "selected": "sélectionnée",
+      "task": "tâche",
+      "tasks": "tâches",
+      "update": "Mettre à jour",
+      "delete": "Supprimer",
+      "updateTitle": "Mettre à jour",
+      "statusOptional": "Statut (facultatif)",
+      "keepCurrent": "Conserver actuel",
+      "toDo": "À faire",
+      "inProgress": "En cours",
+      "completed": "Terminé",
+      "cancelled": "Annulé",
+      "priorityOptional": "Priorité (facultatif)",
+      "low": "Faible",
+      "medium": "Moyenne",
+      "high": "Haute",
+      "urgent": "Urgente",
+      "assigneeOptional": "Assigné à (facultatif)",
+      "unassign": "Désassigner",
+      "willBeUnassigned": "Sera désassigné",
+      "cancel": "Annuler",
+      "updating": "Mise à jour...",
+      "updateTasks": "Mettre à jour les tâches",
+      "deleteTitle": "Supprimer plusieurs tâches",
+      "deleteMessage": "Êtes-vous sûr de vouloir supprimer tâche(s) ? Cette action ne peut pas être annulée.",
+      "deleteConfirm": "Supprimer"
+    },
+    "fileUploadModal": {
+      "title": "Télécharger des fichiers",
+      "subtitle": "Télécharger des fichiers à joindre à la tâche",
+      "done": "Terminé",
+      "cancel": "Annuler",
+      "filesUploaded": "fichier téléchargé avec succès",
+      "filesUploadedPlural": "fichiers téléchargés avec succès"
+    },
+    "workspaceModal": {
+      "createTitle": "Créer un nouvel espace de travail",
+      "editTitle": "Modifier l'espace de travail",
+      "createSubtitle": "Configurer un nouvel espace de travail pour votre équipe",
+      "editSubtitle": "Gérer les paramètres et les membres de l'espace de travail",
+      "details": "Détails",
+      "members": "Membres ({{count}})",
+      "workspaceName": "Nom de l'espace de travail",
+      "namePlaceholder": "Entrez le nom de l'espace de travail...",
+      "description": "Description",
+      "descriptionPlaceholder": "Décrivez votre espace de travail...",
+      "cancel": "Annuler",
+      "createWorkspace": "Créer l'espace de travail",
+      "updateWorkspace": "Mettre à jour l'espace de travail",
+      "workspaceCreated": "Espace de travail créé avec succès !",
+      "workspaceUpdated": "Espace de travail mis à jour avec succès !",
+      "failed": "Échec de la {{mode}} de l'espace de travail",
+      "inviteCode": "Code d'invitation de l'espace de travail",
+      "loading": "Chargement...",
+      "noInviteCode": "Aucun code d'invitation disponible",
+      "copy": "Copier",
+      "regenerate": "Régénérer",
+      "inviteNewMember": "Inviter un nouveau membre",
+      "emailPlaceholder": "Entrez l'adresse e-mail...",
+      "member": "Membre",
+      "admin": "Admin",
+      "invite": "Inviter",
+      "currentMembers": "Membres actuels ({{count}})",
+      "noMembers": "Aucun membre pour le moment",
+      "promoteToAdmin": "Promouvoir en admin",
+      "demoteToMember": "Rétrograder en membre",
+      "removeMember": "Retirer le membre",
+      "userInvited": "Utilisateur invité avec succès !",
+      "failedToInvite": "Échec de l'invitation de l'utilisateur",
+      "roleUpdated": "Rôle du membre mis à jour avec succès !",
+      "failedToUpdateRole": "Échec de la mise à jour du rôle du membre",
+      "memberRemoved": "Membre retiré avec succès !",
+      "failedToRemoveMember": "Échec du retrait du membre",
+      "inviteCodeRegenerated": "Code d'invitation régénéré !",
+      "failedToRegenerate": "Échec de la régénération du code d'invitation",
+      "inviteCodeCopied": "Code d'invitation copié dans le presse-papiers !",
+      "failedToCopy": "Échec de la copie du code d'invitation"
+    },
+    "workspaceInvitations": {
+      "title": "Invitations d'espace de travail",
+      "invitedBy": "Invité par",
+      "invitedToJoin": "Vous avez été invité à rejoindre",
+      "asA": "en tant que",
+      "invited": "Invité",
+      "accept": "Accepter",
+      "decline": "Refuser"
+    },
+    "workspaceSettings": {
+      "yourWorkspaces": "Vos espaces de travail",
+      "member": "membre",
+      "members": "membres",
+      "shareWorkspace": "Partager l'espace de travail",
+      "membersAndSharing": "Membres et partage",
+      "taskStatuses": "Statuts des tâches",
+      "noMembers": "Aucun membre trouvé",
+      "failedToLoad": "Échec du chargement des espaces de travail",
+      "failedToLoadData": "Échec du chargement des données de l'espace de travail",
+      "noWorkspaces": "Aucun espace de travail trouvé. Créez-en un pour commencer."
+    },
+    "enhancedTaskCard": {
+      "active": "ACTIF",
+      "checklistProgress": "Progression de la liste",
+      "blocked": "Bloqué",
+      "subtasks": "sous-tâches",
+      "more": "de plus",
+      "startTimer": "Démarrer le chronomètre",
+      "markComplete": "Marquer comme terminé",
+      "hours": "h"
+    },
+    "timeTrackingPanel": {
+      "running": "En cours",
+      "by": "Par",
+      "editDescription": "Modifier la description",
+      "deleteEntry": "Supprimer l'entrée",
+      "started": "Commencé",
+      "ended": "Terminé",
+      "descriptionPlaceholder": "Ajoutez une description pour cette entrée de temps...",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "deleteTitle": "Supprimer l'entrée de temps",
+      "deleteMessage": "Êtes-vous sûr de vouloir supprimer cette entrée de temps ? Cette action ne peut pas être annulée.",
+      "delete": "Supprimer",
+      "loading": "Chargement des données de suivi du temps...",
+      "title": "Suivi du temps",
+      "subtitle": "Surveillez et gérez votre temps passé sur cette tâche",
+      "session": "session",
+      "sessions": "sessions",
+      "timerRunning": "Chronomètre en cours",
+      "stopTimer": "Arrêter le chronomètre",
+      "startTimer": "Démarrer le chronomètre",
+      "startNewSession": "Démarrer une nouvelle session",
+      "startNewSessionSubtitle": "Ajoutez une description facultative et commencez le suivi",
+      "whatWorkingOn": "Sur quoi travaillez-vous ? (facultatif)",
+      "readyToTrack": "Prêt à suivre le temps",
+      "readyToTrackSubtitle": "Démarrer une nouvelle session de suivi du temps pour cette tâche",
+      "startTimeTracking": "Démarrer le suivi du temps",
+      "timeEntries": "Entrées de temps",
+      "noEntriesTitle": "Aucune entrée de temps pour le moment",
+      "noEntriesSubtitle": "Commencez à suivre pour voir vos entrées de temps enregistrées ici"
+    }
+  }
+}
